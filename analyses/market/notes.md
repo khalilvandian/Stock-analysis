@@ -1,73 +1,71 @@
 # Market report: Claude's notes
 
-Updated: 2026-11-28
+Updated: 2026-12-01
 
 The evening run copies these sections into the market PDF. Every section carries a review date; the build stops if one was not reviewed for the run (docs/EVENING_RUN.md).
 
 ## Verdict
 
-<!-- reviewed 2026-11-28 -->
-**A strong end to a wild week. In the half-day session on Nov 27 the S&P 500 rose 1.6% to 7,297 and the Nasdaq 2.3%, led by chip stocks, as the tariff and AI worries of Nov 25 eased. Over the week the S&P 500 gained about 5.6%, recovering most of the previous week's 8.6% fall, and the VIX fell to 24. November is still down about 5.5% so far, with one session left.**
+<!-- reviewed 2026-12-01 -->
+**November ended with a fourth day of gains: the S&P 500 rose 0.65% to 7,345 and the Nasdaq 1.45% on Nov 30, led by AI and technology stocks. Even so, the S&P 500 lost 3.1% and the Nasdaq 3.8% in November, their worst November since 2008. Fear has eased (VIX 22). This week brings Nvidia's CEO before Congress and, on Friday, the November jobs report, a week before the Fed is expected to raise rates.**
 
 ## Summary
 
-<!-- reviewed 2026-11-28 -->
-- **Indices (Nov 27 close):** S&P 500 7,297 (+1.6%), Nasdaq 24,130 (+2.3%), Dow 50,775 (+1.2%), Russell 2000 2,750 (+1.7%). The S&P 500 is 6.7% below its high.
-- **Week:** S&P 500 about +5.6% from 6,910 on Nov 20; month to date about -5.5%.
-- **Fear:** the VIX fell 11% to 23.8, from about 36 on Nov 20.
-- **Breadth:** 59% of S&P 500 stocks are above their 200-day average and 72 are near a 52-week high, against 1 near a low.
+<!-- reviewed 2026-12-01 -->
+- **Indices (Nov 30 close):** S&P 500 7,345 (+0.65%), Nasdaq 24,479 (+1.45%), Dow 50,824 (+0.1%), Russell 2000 2,751 (flat). The S&P 500 is 6.1% below its high.
+- **November:** S&P 500 -3.1%, Nasdaq -3.8%, Dow -1.8%; the index recovered most of its mid-month fall of about 12%.
+- **Leaders:** communication services (+1.7%, Alphabet +7.4%) and technology (+1.1%); consumer staples (-1.6%) and real estate (-1.0%) fell.
+- **Fear:** the VIX fell to 22, from 36 on Nov 20.
 
 ## What happened
 
-<!-- reviewed 2026-11-28 -->
-- **Nov 27:** the S&P 500 rose 115 points (1.6%) to 7,297, the Nasdaq 544 points (2.3%) to 24,130 and the Dow 592 points (1.2%) to 50,775 in a session that closed at 1 p.m. New York ([Yahoo Finance](https://finance.yahoo.com/markets/stocks/articles/markets-live-us-stock-futures-115700619.html), [Kiplinger](https://www.kiplinger.com/investing/stocks/dow-adds-592-points-on-black-friday-as-ai-fear-fades-stock-market-today)).
-- **Leaders:** technology (+2.8%), consumer discretionary and communication services (+2%). Memory and storage makers jumped: Micron, Seagate and Western Digital about +7-8% ([24/7 Wall St](https://247wallst.com/investing/2026/11/27/stock-market-today-markets-off-to-a-strong-black-friday-start/)). Nvidia ended roughly flat after rising almost 4% before the open ([Yahoo Finance](https://finance.yahoo.com/markets/stocks/articles/markets-live-us-stock-futures-115700619.html)).
-- **Anthropic** rose about 10% to around $91, back above its $83 IPO price ([Yahoo Finance](https://finance.yahoo.com/markets/stocks/articles/markets-live-us-stock-futures-115700619.html)).
-- **Other markets:** gold rose about 2-3%; the 10-year Treasury yield rose to about 4.94%. Reports said Houthi attacks on Saudi energy facilities pushed Brent crude up ([24/7 Wall St](https://247wallst.com/investing/2026/11/27/stock-market-today-markets-off-to-a-strong-black-friday-start/)), while the US contract in the database fell about 2%; the oil picture is unclear.
+<!-- reviewed 2026-12-01 -->
+- **Nov 30:** the S&P 500 rose 47 points (0.65%) to 7,345, the Nasdaq 350 points (1.45%) to 24,479 and the Dow 49 points (0.1%) to 50,824 ([Motley Fool](https://www.fool.com/coverage/stock-market-today/2026/11/30/stock-market-today-nov-30-ai-stocks-rebound-but-s-and-p-500-and-nasdaq-post-worst-november-since-2008/), [Vista Partners](https://vistapglobal.com/stocks-rally-into-month-end-november-30-2026-nasdaq-jumps-1-45-as-ai-trade-rebounds-summit-therapeutics-soars-and-cybersecurity-climbs-on-way-to-jobs-data-ant-eprx-googl-modd-mu-nflx-n/)).
+- **Movers:** Alphabet +7.4%; Anthropic up about 10-16%, back above $100 for the first time since its debut; Palo Alto Networks about +10% and other cybersecurity stocks up; Summit Therapeutics up 80-90% on lung-cancer trial results that beat Merck's Keytruda ([Motley Fool](https://www.fool.com/coverage/stock-market-today/2026/11/30/stock-market-today-nov-30-ai-stocks-rebound-but-s-and-p-500-and-nasdaq-post-worst-november-since-2008/), [Vista Partners](https://vistapglobal.com/stocks-rally-into-month-end-november-30-2026-nasdaq-jumps-1-45-as-ai-trade-rebounds-summit-therapeutics-soars-and-cybersecurity-climbs-on-way-to-jobs-data-ant-eprx-googl-modd-mu-nflx-n/)).
+- **Laggards:** software names (Salesforce, ServiceNow, Adobe, Intuit, Workday) slipped after Anthropic's CEO said the company plans to replace many outside software tools with its own; consumer staples fell 1.6% ([Vista Partners](https://vistapglobal.com/stocks-rally-into-month-end-november-30-2026-nasdaq-jumps-1-45-as-ai-trade-rebounds-summit-therapeutics-soars-and-cybersecurity-climbs-on-way-to-jobs-data-ant-eprx-googl-modd-mu-nflx-n/)).
+- **Other markets:** the 10-year Treasury yield was little changed near 4.92%; oil near $83; gold near $3,650; bitcoin fell to about $58,800, heading for its worst month since June 2022.
 
 ## Why it happened
 
-<!-- reviewed 2026-11-28 -->
-1. **AI fears eased, for now.** After Nov 25's sell-off, investors bought back chip stocks; analysts had blamed that drop on higher rates and on worries about debt-funded data-centre spending ([24/7 Wall St](https://247wallst.com/investing/2026/11/27/stock-market-today-markets-off-to-a-strong-black-friday-start/)).
-2. **Tariffs looked less disruptive.** The new US tariff proposals will not stack on existing duties and start in February or March at the earliest; IG's strategist said tariff fears were "proving less disruptive than initially expected" ([Yahoo Finance](https://finance.yahoo.com/markets/stocks/articles/markets-live-us-stock-futures-115700619.html)).
-3. **Thin holiday trading.** Few traders were at their desks, which makes moves bigger in both directions.
-
-Note that rates did not help: markets still expect Fed rate hikes in December and January ([Yahoo Finance](https://finance.yahoo.com/markets/stocks/articles/markets-live-us-stock-futures-115700619.html)).
+<!-- reviewed 2026-12-01 -->
+1. **The AI rebound continued.** After the panic of Nov 13-20, investors kept buying back AI and tech names. Alphabet led on signs of strong demand for its Gemini models and a Morgan Stanley recommendation ([Vista Partners](https://vistapglobal.com/stocks-rally-into-month-end-november-30-2026-nasdaq-jumps-1-45-as-ai-trade-rebounds-summit-therapeutics-soars-and-cybersecurity-climbs-on-way-to-jobs-data-ant-eprx-googl-modd-mu-nflx-n/)).
+2. **Month-end positioning.** On the last day of a bad month, funds often rebalance, which can add to moves in the most-traded stocks.
+3. **Anthropic's essay.** Its CEO proposed principles for AI legislation and said the next model's training will wait until January; investors read it as reducing regulatory risk, but software stocks fell on its plan to replace outside tools ([Vista Partners](https://vistapglobal.com/stocks-rally-into-month-end-november-30-2026-nasdaq-jumps-1-45-as-ai-trade-rebounds-summit-therapeutics-soars-and-cybersecurity-climbs-on-way-to-jobs-data-ant-eprx-googl-modd-mu-nflx-n/)).
 
 ## What it means
 
-<!-- reviewed 2026-11-28 -->
-In plain terms: the market has recovered most of the panic of Nov 13-20. That fall was about Nvidia's leadership crisis and AI fears, not about profits outside tech, and most stocks are now close to their highs again. The parts that are still weak are technology and AI chips.
+<!-- reviewed 2026-12-01 -->
+In plain terms: November was the worst month for US stocks in a long time, but almost all of the damage was in AI and tech, and most of it has already been recovered. The rest of the market (staples, health care, financials) ended the month about flat or higher.
 
 For a Lynch-style investor:
 
-- **The bargains of last week are fading.** Several watch-list stocks were at their entries on Nov 20; now all three are 7-10% above. That is how corrections usually work: the best prices last only days.
-- **Rate hikes are still coming.** The Fed is expected to raise rates on Dec 9 and again in January; inflation (core PCE 3.3%) has not cooled. That limits how far expensive stocks can rise.
-- **Don't trust half-days.** Monday, Nov 30 is the first full session, and the last day of November.
+- **The cheap prices of Nov 20 are gone.** All three watch-list stocks are now 5-13% above their entries. Corrections give short windows; that is why a list of entry prices prepared in advance matters.
+- **The next test is rates.** The Fed is expected to raise rates on Dec 9; Friday's jobs report (about 80,000 jobs expected) will shape how many more hikes follow.
+- **AI is changing who wins in software.** Anthropic's plan to replace outside software tools hit established software companies; Adobe and Intuit look cheap on the screener partly for this reason.
 
 ## Stocks to look at
 
-<!-- reviewed 2026-11-28 -->
-The screener's top 3 cheap or close-to-cheap stocks per sector are in the table above, from the companies that pass Stage 1 (good financial statements for their Lynch category), at the Nov 27 close.
+<!-- reviewed 2026-12-01 -->
+The screener's top 3 cheap or close-to-cheap stocks per sector are in the table above, from the companies that pass Stage 1 (good financial statements for their Lynch category), at the Nov 30 close.
 
-- **Cheapest against their own history:** Adobe, Intuit and Gartner remain 50-60% below their cheap price: software and data businesses still growing earnings.
-- **Nvidia** still looks very cheap against its own history (42% below its cheap price), but its leadership questions and credit-rating watch remain open.
-- **Check before trusting:** Allstate and Comcast look cheap because recent earnings are unusually high.
+- **Cheapest against their own history:** Adobe, Intuit and Gartner remain 50-60% below their cheap price. Their cheapness reflects a real fear: that AI tools replace their software. Check that their earnings are still growing before treating them as bargains.
+- **Nvidia** remains on the list (42% below its cheap price), with its CEO before Congress this week.
+- **Check before trusting:** Allstate looks cheap because recent earnings are unusually high.
 
 Each name still needs step 1 (absolute values with history) before any decision.
 
 ## What to watch
 
-<!-- reviewed 2026-11-28 -->
-- Monday, Nov 30: the first full session after Thanksgiving and the end of November.
-- Jensen Huang's hearings in Congress: House Foreign Affairs on Dec 1 and Senate Banking on Dec 3.
+<!-- reviewed 2026-12-01 -->
+- Dec 1: Jensen Huang's closed-door briefing for House committees; the ISM manufacturing survey and October job openings ([Vista Partners](https://vistapglobal.com/stocks-rally-into-month-end-november-30-2026-nasdaq-jumps-1-45-as-ai-trade-rebounds-summit-therapeutics-soars-and-cybersecurity-climbs-on-way-to-jobs-data-ant-eprx-googl-modd-mu-nflx-n/), [Motley Fool](https://www.fool.com/coverage/stock-market-today/2026/11/30/stock-market-today-nov-30-ai-stocks-rebound-but-s-and-p-500-and-nasdaq-post-worst-november-since-2008/)).
+- Dec 3: Huang appears before the Senate Banking Committee.
+- Dec 4: the November jobs report (about 80,000 jobs expected).
 - The Fed's meeting on Dec 8-9: a quarter-point hike is fully priced.
-- The tariff proposals: the US-China truce ends on Jan 10, 2027, and the hearing is on Jan 25, 2027.
 
 ## Sources
 
-<!-- reviewed 2026-11-28 -->
-- [Yahoo Finance (Proactive): Markets live, US stocks surge at opening bell on Black Friday (Nov 27)](https://finance.yahoo.com/markets/stocks/articles/markets-live-us-stock-futures-115700619.html)
-- [24/7 Wall St: Markets off to a strong Black Friday start (Nov 27)](https://247wallst.com/investing/2026/11/27/stock-market-today-markets-off-to-a-strong-black-friday-start/)
-- [Kiplinger: Dow adds 592 points on Black Friday as AI fear fades (Nov 27)](https://www.kiplinger.com/investing/stocks/dow-adds-592-points-on-black-friday-as-ai-fear-fades-stock-market-today)
-- Index levels, sectors, breadth, the screener and watch-list prices: the database (Nov 27 close).
+<!-- reviewed 2026-12-01 -->
+- [Motley Fool: AI stocks rebound, but S&P 500 and Nasdaq post worst November since 2008 (Nov 30)](https://www.fool.com/coverage/stock-market-today/2026/11/30/stock-market-today-nov-30-ai-stocks-rebound-but-s-and-p-500-and-nasdaq-post-worst-november-since-2008/)
+- [Vista Partners: Stocks rally into month end, Nasdaq jumps 1.45% as AI trade rebounds (Nov 30)](https://vistapglobal.com/stocks-rally-into-month-end-november-30-2026-nasdaq-jumps-1-45-as-ai-trade-rebounds-summit-therapeutics-soars-and-cybersecurity-climbs-on-way-to-jobs-data-ant-eprx-googl-modd-mu-nflx-n/)
+- [CNBC: Stock market news for Nov. 30, 2026](https://www.cnbc.com/2026/11/29/stock-market-today-live-updates.html)
+- Index levels, sectors, breadth, the screener and watch-list prices: the database (Nov 30 close).

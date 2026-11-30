@@ -1,39 +1,39 @@
 # Constellation Energy (CEG): Claude's notes
 
-Updated: 2026-11-28
+Updated: 2026-12-01
 
 The evening run copies these sections into the PDF. Every section carries a review date; the build stops if one was not reviewed for the run (docs/EVENING_RUN.md).
 
 ## Verdict
 
-<!-- reviewed 2026-11-28 -->
-**Not yet cheap. At $238.1 (Nov 27 close) Constellation trades at 18.8x adjusted earnings, below its median since the 2022 spin-off (20.5x). The proposed entry is $215 (17x), 10% below. Earnings are at a record after the Calpine deal, but debt has nearly tripled. View: wait for about $215, or for the 2027 guidance with Q4 results (around Feb 24) to show the higher earnings last.**
+<!-- reviewed 2026-12-01 -->
+**Not yet cheap. At $239.7 (Nov 30 close) Constellation trades at 18.9x adjusted earnings, below its median since the 2022 spin-off (20.5x). The proposed entry is $215 (17x), 10% below. Earnings are at a record after the Calpine deal, but debt has nearly tripled. View: wait for about $215, or for the 2027 guidance with Q4 results (around Feb 24) to show the higher earnings last.**
 
 ## Today
 
-<!-- reviewed 2026-11-28 -->
-Constellation rose 1.2% on Nov 27 to $238.1, recovering a little of its 6.5% fall on Nov 24-25. On Nov 27, a half-day session after Thanksgiving, the S&P 500 rose 1.6% and the Nasdaq 2.3% as chip stocks rebounded and the tariff fears of Nov 25 eased ([Yahoo Finance](https://finance.yahoo.com/markets/stocks/articles/markets-live-us-stock-futures-115700619.html), [24/7 Wall St](https://247wallst.com/investing/2026/11/27/stock-market-today-markets-off-to-a-strong-black-friday-start/)); trading was thin. There was no Constellation news.
+<!-- reviewed 2026-12-01 -->
+Constellation rose 0.7% on Nov 30 to $239.7. On Nov 30, the last day of November, the S&P 500 rose 0.65% and the Nasdaq 1.45% as AI and technology stocks kept rebounding; even so, both had their worst November since 2008 ([Motley Fool](https://www.fool.com/coverage/stock-market-today/2026/11/30/stock-market-today-nov-30-ai-stocks-rebound-but-s-and-p-500-and-nasdaq-post-worst-november-since-2008/)). There was no Constellation news; utilities slipped 0.4%.
 
-**What it means for you:** it moved with the AI trade again, up as chip stocks recovered. It stays about 10% above the proposed entry; nothing in the business changed.
+**What it means for you:** it moved with the AI trade, up a little as tech recovered. It is 10% above the proposed entry; nothing in the business changed.
 
 ## Summary
 
-<!-- reviewed 2026-11-28 -->
-- **Cheap:** not yet; 18.8x adjusted earnings, below its median since 2022 and well below the 32.5x of 2025.
+<!-- reviewed 2026-12-01 -->
+- **Cheap:** not yet; 18.9x adjusted earnings, below its median since 2022 and well below the 32.5x of 2025.
 - **Strong:** the largest US nuclear fleet, 20-year contracts with Microsoft (Crane restart) and Meta, and adjusted EPS of about $12.65 over 12 months (up from $5.34 in 2023), at the top of 2026 guidance ($12.50-12.80).
 - **Weak:** total debt rose from $9.0bn to $23.4bn and cash fell from $3.6bn to $0.6bn with Calpine; free cash flow is only about $1.3bn against $4.4bn of capex.
 - **Uncertain:** how much of the record Q3 ($5.06 a share) comes from power and capacity prices that can fall again, and from PJM market rules and politics.
 
 ## Business
 
-<!-- reviewed 2026-11-28 -->
+<!-- reviewed 2026-12-01 -->
 Constellation, spun off from Exelon in February 2022, owns the largest fleet of US nuclear plants and, since buying Calpine in early 2026, a large fleet of gas plants; it also sells power and gas to businesses and homes. Revenue over 12 months is $34.3bn and EBITDA $9.8bn. Q3 2026 adjusted operating EPS was $5.06 (GAAP $5.19), against $3.04 a year earlier and about $3.90 expected, from Calpine, higher PJM capacity prices and strong trading; it bought back about $3bn of stock in 2026, $0.8bn in Q3 ([Constellation](https://www.constellationenergy.com/news/2026/11/constellation-reports-third-quarter-2026-results.html)). Yahoo's quarterly EPS is the company's adjusted figure, so no correction is needed. Q3 is the strongest quarter (summer demand), so the 12-month EPS is the right base, not Q3 times four. The P/E history starts in 2022, so the "10-year" median covers four years.
 
 Two reading notes on the numbers. Operating cash flow was negative in 2021-2024 because cash collected on sold customer receivables is reported under investing, not operations; free cash flow for those years understates the business. For the same reason the DCF fair value ($47) is not meaningful.
 
 ## Risks
 
-<!-- reviewed 2026-11-28 -->
+<!-- reviewed 2026-12-01 -->
 - **Power prices:** earnings above the contracted base move with wholesale power, gas and PJM capacity prices; the Calpine gas fleet makes them more cyclical.
 - **Debt:** net debt about $22.8bn, about 2.3x EBITDA, with interest costs already weighing on Q3.
 - **Politics and market rules:** PJM capacity price caps, state pressure on power bills and rules on plants serving data centres directly.
@@ -42,13 +42,13 @@ Two reading notes on the numbers. Operating cash flow was negative in 2021-2024 
 
 ## News
 
-<!-- reviewed 2026-11-28 -->
+<!-- reviewed 2026-12-01 -->
 - 2026-11-09: Q3 adjusted operating EPS $5.06 (+66%) against about $3.90 expected; 2026 guidance raised to $12.50-12.80 (was $11.50-12.50). Crane restart still on track for the second half of 2027, ahead of schedule; a new 270 MW data-centre package ("Peaks") from the existing fleet. The stock rose 10.5% that day ([Constellation](https://www.constellationenergy.com/news/2026/11/constellation-reports-third-quarter-2026-results.html), [ANS](https://www.ans.org/news/article-8576/constellation-q3-updates-new-peak-uprates-restart-midterm-elections/), [Trefis](https://www.trefis.com/stock/ceg/articles/624082/what-explains-the-move-in-constellation-energy-stock/2026-11-10)).
 - 2026-07-01: the year's low close, $236.5.
 
 ## What to watch
 
-<!-- reviewed 2026-11-28 -->
+<!-- reviewed 2026-12-01 -->
 - Q4 results and the 2027 guidance around Feb 24, 2027: do earnings hold above $12.5 a share without the summer peak?
 - Debt reduction and buybacks after Calpine (ongoing).
 - PJM capacity auctions and any price caps or rules on data-centre supply (ongoing).
