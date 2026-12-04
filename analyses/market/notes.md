@@ -1,72 +1,74 @@
 # Market report: Claude's notes
 
-Updated: 2026-12-04
+Updated: 2026-12-05
 
 The evening run copies these sections into the market PDF. Every section carries a review date; the build stops if one was not reviewed for the run (docs/EVENING_RUN.md).
 
 ## Verdict
 
-<!-- reviewed 2026-12-04 -->
-**A quiet index day hiding big moves on Dec 3: the S&P 500 was flat at 7,406 and the Nasdaq rose 0.3%, but bitcoin crashed about 9-13% to its lowest since August 2024 after the US National Security Agency warned that AI could soon break today's encryption. Cybersecurity, quantum-computing and chip stocks jumped; banks and big internet stocks fell. Nvidia's CEO admitted in the Senate that smuggled computers contain its chips.**
+<!-- reviewed 2026-12-05 -->
+**A broad AI sell-off on Dec 4: the S&P 500 fell 1.5% to 7,297 and the Nasdaq 2.4%, after November's jobs report showed 6,000 jobs lost and the Wall Street Journal reported that OpenAI's revenue had stalled. Nvidia, AMD and Oracle fell 7-11%; bitcoin fell below $50,000. Safe sectors (health care, staples, real estate) rose.**
 
 ## Summary
 
-<!-- reviewed 2026-12-04 -->
-- **Indices (Dec 3 close):** S&P 500 7,406 (+0.06%), Nasdaq 24,773 (+0.3%), Dow 51,157 (-0.2%, ending a seven-day winning streak), Russell 2000 2,779 (-0.1%).
-- **Sectors:** technology +1.8%, materials +1.2%; communication services -1.75%, energy -1.3%, financials -1.1%.
-- **Economy:** jobless claims 181,000 (lowest since 1969); services ISM 55.8, highest since February.
-- **Other markets:** bitcoin about $54,000; gold +2% to about $3,760; oil -3% to about $84; the 10-year yield about 5.08%.
+<!-- reviewed 2026-12-05 -->
+- **Indices (Dec 4 close):** S&P 500 7,297 (-1.5%), Nasdaq 24,187 (-2.4%), Dow 50,761 (-0.8%), Russell 2000 2,773 (-0.2%). The S&P 500 is 5% down over the month and 6.7% below its high.
+- **Sectors:** technology -3.8%; health care +1.6%, real estate +1.1%, staples +1.0%.
+- **Fear:** the VIX rose 17% to 21.7.
+- **Economy:** payrolls -6,000 (forecast about +90,000), unemployment 4.0%, wages +0.2% in the month.
+- **Other markets:** bitcoin about $48,000 (-9%); gold +1.3% to about $3,820; oil -1.5% to about $83; the 10-year yield about 5.02%.
 
 ## What happened
 
-<!-- reviewed 2026-12-04 -->
-- **Dec 3:** the S&P 500 rose 0.06% to 7,406, the Nasdaq 0.34% to 24,773 and the Dow fell 100 points (0.2%) to 51,157 ([CNBC](https://www.cnbc.com/2026/12/02/stock-market-today-live-updates.html)).
-- **Bitcoin** fell to a low of about $50,900, the lowest since Aug 2024; Strategy (which holds bitcoin) fell about 12%, Coinbase and Circle also fell ([CNBC](https://www.cnbc.com/2026/12/02/stock-market-today-live-updates.html), [Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-3-dow-sp-500-nasdaq-crypto-encryption-nvidia-ceo-jensen-huang-173424234.html)).
-- **Winners:** cybersecurity (CrowdStrike, Cloudflare +13%, Palo Alto +14%), quantum computing (IBM +6%, IonQ +19%), chips (AMD +7%, Micron +6%) ([CNBC](https://www.cnbc.com/2026/12/02/stock-market-today-live-updates.html)).
-- **Losers:** Meta about -3%, Microsoft -2%, Bank of America -2%; Salesforce fell about 5% after its weak outlook; Hormel -14% ([CNBC](https://www.cnbc.com/2026/12/02/stock-market-today-live-updates.html)).
-- **Anthropic** reached a record of about $120 ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-3-dow-sp-500-nasdaq-crypto-encryption-nvidia-ceo-jensen-huang-173424234.html)).
+<!-- reviewed 2026-12-05 -->
+- **Dec 4:** the S&P 500 fell 109 points (1.47%) to 7,297, the Nasdaq 586 points (2.37%) to 24,187 and the Dow 396 points (0.77%) to 50,761 ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-4-dow-sp-500-nasdaq-openai-november-jobs-report-140951828.html)).
+- **Biggest falls:** Oracle about -10%, AMD about -8%, Nvidia about -7% or more, Microsoft about -3.7%, Micron about -4.5% ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-4-dow-sp-500-nasdaq-openai-november-jobs-report-140951828.html), [Investing.com](https://www.investing.com/news/stock-market-news/why-is-alphabet-stock-sliding-today-93CH-5067834)).
+- **Bitcoin** fell below $50,000 for the first time in two years, about 60% below its October 2025 record ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-4-dow-sp-500-nasdaq-openai-november-jobs-report-140951828.html)).
+- **Rose:** health care, real estate, staples and materials; Anthropic rose about 3-4% and joins the Nasdaq-100 on Dec 21 ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-4-dow-sp-500-nasdaq-openai-november-jobs-report-140951828.html), [NewsBeep](https://www.newsbeep.com/835068/)).
+- **Watch list:** Alphabet -2.2%, Uber -1.2%, Constellation -5.9%.
 
 ## Why it happened
 
-<!-- reviewed 2026-12-04 -->
-1. **The encryption scare.** On Dec 2 the NSA urged organisations to move to post-quantum cryptography, citing recent AI advances; Anthropic had said on Nov 30 that an internal Claude model found a way to crack maths that today's encryption relies on ([CNBC](https://www.cnbc.com/2026/12/02/stock-market-today-live-updates.html)). Bitcoin depends on that kind of encryption, so investors sold it; companies that sell security and quantum-safe technology were bought.
-2. **Nvidia's hearing.** Jensen Huang told the Senate Banking Committee that "computers are being smuggled with our chips in them" and that he "should have been more careful"; Nvidia ended slightly lower ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-3-dow-sp-500-nasdaq-crypto-encryption-nvidia-ceo-jensen-huang-173424234.html)).
-3. **A strong economy.** Very low jobless claims and a strong services survey keep the Fed on course: futures price more than a 91% chance of a quarter-point hike on Dec 9 ([CNBC](https://www.cnbc.com/2026/12/02/stock-market-today-live-updates.html)).
+<!-- reviewed 2026-12-05 -->
+1. **OpenAI's revenue.** The Wall Street Journal reported that OpenAI ended November with about $50bn of annual revenue, roughly flat for two months and about 20% below its own target ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-4-dow-sp-500-nasdaq-openai-november-jobs-report-140951828.html), [NewsBeep](https://www.newsbeep.com/835068/)). OpenAI is one of the biggest buyers of AI chips and data centres, so investors sold the companies that depend on its spending: Nvidia, AMD, Oracle, and power suppliers to data centres.
+2. **Nvidia's filing.** Semafor reported that Nvidia will delay its quarterly filing, a day after its CEO told the Senate that smuggled computers contain its chips ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-4-dow-sp-500-nasdaq-openai-november-jobs-report-140951828.html), [NewsBeep](https://www.newsbeep.com/835068/)).
+3. **A weak jobs report.** The US lost 6,000 jobs in November against about +90,000 expected, and October was revised down to +144,000; unemployment still fell to 4.0% ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-4-dow-sp-500-nasdaq-openai-november-jobs-report-140951828.html)). Economists quoted still expect the Fed to raise rates on Dec 9 ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-4-dow-sp-500-nasdaq-openai-november-jobs-report-140951828.html)).
 
 ## What it means
 
-<!-- reviewed 2026-12-04 -->
-In plain terms: AI is now moving markets in new ways. A research finding at an AI company knocked bitcoin to a two-year low in a day and lifted every company selling security. At the same time the economy is running hot, so the Fed keeps raising rates.
+<!-- reviewed 2026-12-05 -->
+In plain terms: for the first time in a while the market questioned the money behind the AI boom. If OpenAI's sales grow more slowly, the chips, data centres and power bought for it may earn less than expected. At the same time the job market cooled, but not enough to stop the Fed raising rates.
 
 For a Lynch-style investor:
 
-- **Know what you own.** Assets that depend on one technology (bitcoin on today's encryption) can lose value fast when that technology is questioned; businesses with real profits and many customers adapt.
-- **Stories move faster than numbers.** Cybersecurity stocks jumped 13-14% in a day on a warning, not on new earnings. Wait for the numbers before following.
-- **The economy is strong.** Jobless claims at a 57-year low mean consumers keep spending, good for companies like Uber, but it also keeps rates high.
+- **Follow the customer.** Many AI-linked stocks depend on a few large buyers. When one buyer's sales stall, all of its suppliers fall together, as Nvidia, Oracle and Constellation did.
+- **Prices fell, earnings didn't.** Nothing in Alphabet's, Uber's or Constellation's own numbers changed today; only the price did. Falls like this are when entry prices come closer.
+- **One month is not a trend.** A single weak jobs report matters less than the next two or three.
 
 ## Stocks to look at
 
-<!-- reviewed 2026-12-04 -->
-The screener's top 3 cheap or close-to-cheap stocks per sector are in the table above, from the companies that pass Stage 1 (good financial statements for their Lynch category), at the Dec 3 close.
+<!-- reviewed 2026-12-05 -->
+The screener's top 3 cheap or close-to-cheap stocks per sector are in the table above, from the companies that pass Stage 1 (good financial statements for their Lynch category), at the Dec 4 close.
 
-- **Cheapest against their own history:** Adobe, Intuit and Gartner remain 50-60% below their cheap price; the fear is AI replacing their software, and Salesforce's weak outlook adds to it.
-- **Nvidia** (42% below its cheap price): Huang's admission about smuggling keeps legal and export risk open.
+- **Cheapest against their own history:** Adobe, Intuit and Gartner remain 50-60% below their cheap price; the fear is AI replacing their software.
+- **Nvidia** fell further today; the delayed filing and the smuggling questions add legal and accounting risk to the cheap price.
 - **Check before trusting:** Allstate and Comcast look cheap because recent earnings are unusually high.
 
 Each name still needs step 1 (absolute values with history) before any decision.
 
 ## What to watch
 
-<!-- reviewed 2026-12-04 -->
-- Dec 4: the November jobs report.
-- Dec 9: the Fed's rate decision; a quarter-point hike is priced at more than 90%.
+<!-- reviewed 2026-12-05 -->
+- Dec 9: the Fed's rate decision; a hike is still expected.
 - Dec 10: Google's smart-glasses launch.
-- The encryption warning and its effect on crypto and security stocks (ongoing).
+- Dec 21: Anthropic joins the Nasdaq-100.
+- Nvidia's delayed quarterly filing (ongoing).
+- OpenAI's revenue and AI spending plans (ongoing).
 
 ## Sources
 
-<!-- reviewed 2026-12-04 -->
-- [CNBC: Stock market news for Dec. 3, 2026](https://www.cnbc.com/2026/12/02/stock-market-today-live-updates.html)
-- [Yahoo Finance: Dow slips, S&P 500 and Nasdaq edge higher with Nvidia hearing, bitcoin crash in focus (Dec 3)](https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-3-dow-sp-500-nasdaq-crypto-encryption-nvidia-ceo-jensen-huang-173424234.html)
-- [TipRanks: Nasdaq 100 climbs despite Nvidia CEO's Senate hearing and crypto sell-off (Dec 3)](https://www.tipranks.com/news/nasdaq-100-climbs-despite-nvidia-ceos-senate-hearing-and-cryptocurrency-sell-off)
-- Index levels, sectors, breadth, yields, oil, gold, the screener and watch-list prices: the database (Dec 3 close).
+<!-- reviewed 2026-12-05 -->
+- [Yahoo Finance: Dow, S&P 500, Nasdaq sink as AI sell-off deepens, bitcoin falls below $50K (Dec 4)](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-4-dow-sp-500-nasdaq-openai-november-jobs-report-140951828.html)
+- [NewsBeep: Soft jobs report surprises, OpenAI report revives AI fears (Dec 4)](https://www.newsbeep.com/835068/)
+- [Investing.com: Why is Alphabet stock sliding today? (Dec 4)](https://www.investing.com/news/stock-market-news/why-is-alphabet-stock-sliding-today-93CH-5067834)
+- Index levels, sectors, breadth, yields, oil, gold, bitcoin, the screener and watch-list prices: the database (Dec 4 close).
