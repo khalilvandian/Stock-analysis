@@ -17,7 +17,7 @@ from pathlib import Path
 import httpx
 import pytest
 import respx
-from stock_orch import azure_jobs, github
+from stock_orch import analysis, azure_jobs, github
 
 from stock_analysis import pipeline as p
 
@@ -229,18 +229,85 @@ def test_the_dags_load_with_the_intended_order() -> None:
     down = {t.task_id: set(t.downstream_task_ids) for t in night.tasks}
     assert down["start"] == {"fetch"}
     assert down["check_build"] == {"quality", "coverage", "nightly", "check_prices"}
-    assert down["coverage"] == down["check_nightly"] == {"publish_site"}
+    assert down["coverage"] == {"publish_site"}
+    assert down["check_nightly"] == {"publish_site", "session_day"}
+    assert down["check_prices"] == {"mark_ready"} and down["mark_ready"] == {"session_day"}
+    assert down["session_day"] == {"start_claude"}
+    assert [t.task_id for t in night.topological_sort() if t.task_id in ANALYSIS] == ANALYSIS
     assert {k for k, v in down.items() if "finish" in v} == {
-        "quality", "publish_site", "wait_for_evening"
+        "quality", "publish_site", "publish_reports"
     }  # fmt: skip
+    assert "wait_for_evening" not in down
+    tasks = {t.task_id: t for t in night.tasks}
+    assert tasks["finish"].trigger_rule == "none_failed"  # a holiday's skipped analysis
+    assert tasks["session_day"].ignore_downstream_trigger_rules is False
     args = {t.task_id: getattr(t, "args", None) for t in night.tasks}
     assert args["fetch"] == ["ingest", "--no-build", "--no-site"]
     assert args["nightly"] == ["nightly"]
+    assert args["render"] == ["render", "{{ run_id }}"]
+    assert {tasks[t].job for t in ("render", "validate", "email")} == {"stock-report"}
     assert night.timetable.summary == "30 22 * * 1-5"
     quotes = bag.dags["stock_quotes"]
     assert [t.task_id for t in quotes.topological_sort()] == [
         "start", "quotes", "check_quotes", "finish"
     ]  # fmt: skip
+
+
+ANALYSIS = ["start_claude", "wait_for_analysis", "render", "validate", "email", "check_report",
+            "publish_reports"]  # fmt: skip
+
+
+def test_the_analysis_dag_takes_requests_and_runs_by_hand() -> None:
+    from airflow.dag_processing.dagbag import DagBag
+
+    dag = DagBag(dag_folder=str(DAGS)).dags["stock_analysis"]
+    down = {t.task_id: set(t.downstream_task_ids) for t in dag.tasks}
+    assert down["take_request"] == {"start", "choose", "subjects"}
+    assert down["choose"] == {"recompute", "numbers_as_stored"}
+    assert down["recompute"] == {"check_nightly"}
+    up = {t.task_id: set(t.upstream_task_ids) for t in dag.tasks}
+    assert up["start_claude"] == {"check_nightly", "numbers_as_stored", "subjects"}
+    tasks = {t.task_id: t for t in dag.tasks}
+    assert tasks["start_claude"].trigger_rule == "none_failed_min_one_success"
+    assert [t.task_id for t in dag.topological_sort() if t.task_id in ANALYSIS] == ANALYSIS
+    assert down["publish_reports"] == {"finish"}
+    assert tasks["recompute"].args == ["nightly"]
+    assert dag.timetable.summary == "*/15 * * * *"
+    assert dag.max_active_runs == 1
+    assert set(dag.params) == {"subjects", "kind", "reason"}
+
+
+def test_the_analysis_trigger_polls_until_claude_submitted(monkeypatch) -> None:
+    results = iter([p.Result(p.NOT_YET, "1 of 2 saved"), p.Result(p.DONE, "submitted", {"m": []})])
+    monkeypatch.setattr(analysis, "check", lambda key: next(results))
+    trigger = analysis.AnalysisTrigger("scheduled__x", 0)
+    assert first_event(trigger) == {"code": p.DONE, "message": "submitted", "detail": {"m": []}}
+    assert trigger.serialize() == (
+        "stock_orch.analysis.AnalysisTrigger", {"run_key": "scheduled__x", "poll_seconds": 0}
+    )  # fmt: skip
+
+
+def test_a_database_that_does_not_answer_fails_the_analysis_wait_only_at_length(
+    monkeypatch,
+) -> None:
+    few = [OSError("no answer")] * (analysis.FAILED_CALLS - 1)
+    answers = iter([*few, p.Result(p.DONE, "submitted")])
+
+    def check(key):
+        answer = next(answers)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    monkeypatch.setattr(analysis, "check", check)
+    assert first_event(analysis.AnalysisTrigger("k", 0))["code"] == p.DONE
+
+    def down(key):
+        raise OSError("no answer")
+
+    monkeypatch.setattr(analysis, "check", down)
+    event = first_event(analysis.AnalysisTrigger("k", 0))
+    assert event["code"] == p.FAILED and "did not answer 12 times" in event["message"]
 
 
 @respx.mock
