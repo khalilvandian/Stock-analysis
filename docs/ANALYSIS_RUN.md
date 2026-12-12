@@ -139,11 +139,14 @@ can't run side by side: the old one commits notes to `main`, which no longer has
 1. Before the merge: the old routine's schedule is removed; the new routine's cloud
    environment sends the nightly key.
 2. The merge deploys migration `016`, the web API and Airflow (`deploy.yml`) and builds the
-   `stock-report` image (`report-image.yml`).
+   `stock-report` image (`report-image.yml`). From then on the night at 22:30 UTC starts
+   Claude, so steps 3 to 5 are done the same day, before it.
 3. Make the `stock-report` package public (GitHub, Packages), then
-   `powershell -ExecutionPolicy Bypass -File deploy\report-job.ps1`.
-4. `deploy\airflow.ps1` (or the VM's `.env`) with `CLAUDE_ROUTINE_URL` and
-   `CLAUDE_ROUTINE_TOKEN`.
+   `powershell -ExecutionPolicy Bypass -File deploy\report-job.ps1` (it also lets the Airflow
+   VM start the job).
+4. `powershell -ExecutionPolicy Bypass -File deploy\airflow.ps1 -SkipUi`: it adds
+   `CLAUDE_ROUTINE_URL` and `CLAUDE_ROUTINE_TOKEN` to the VM's settings and unpauses
+   `stock_analysis` (a new DAG starts paused).
 5. `app recipient-add` for each person who gets the email.
 6. The last notes of the old routine are imported as the first analyses, and its last PDFs are
    copied to Blob.
