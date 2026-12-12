@@ -170,7 +170,7 @@ a = D(
     "plans tasks, chooses its mode and fetches each due task into the raw layer; if new rows "
     "were stored the build rebuilds, in one transaction, only the companies with new raw "
     "data; coverage takes the snapshot that the next run reads to choose its mode, then the "
-    "nightly analyses compute what the evening run reads.",
+    "nightly analyses compute what Claude's analysis reads.",
 )
 a.frame(10, 10, 1280, 600)
 a.add('<rect class="u-part" x="24" y="46" width="1252" height="550"/>')
@@ -325,7 +325,7 @@ a.note(
     [
         "nightly analyses: the screener, each watch-list",
         "stock's and the market's numbers (out_*), read",
-        "by the evening run; ops_run keeps each run's summary",
+        "by Claude's analysis; ops_run keeps each run's summary",
     ],
     to=(rr.r, 525),
     frm=(850, 525),
@@ -1286,8 +1286,8 @@ print("ok", len(html))
 # ======================================================================= orchestration
 # "The nightly pipeline, in UML": the Airflow DAG stock_nightly (orchestration/dags/), the
 # run log it keeps (ops_pipeline_run) and where each piece runs. Follows
-# orchestration/dags/stock_nightly.py, src/stock_analysis/pipeline/ and
-# .github/workflows/pipeline-watch.yml.
+# orchestration/dags/, orchestration/plugins/stock_orch/steps.py, src/stock_analysis/pipeline/
+# and .github/workflows/pipeline-watch.yml.
 
 
 def hourglass(d, cx, cy, label=None, below=True):
@@ -1335,26 +1335,26 @@ def artifact(d, x, y, w, name, kw="«artifact»"):
 o = D(
     "u7",
     1300,
-    760,
+    660,
     "act",
     "stock_nightly",
-    "UML activity diagram of one weekday night in four partitions. At 22:30 UTC Airflow on the "
+    "UML activity diagram of one weekday night in three partitions. At 22:30 UTC Airflow on the "
     "VM opens its run log, then starts one run of the Azure job stock-ingest per heavy step and "
     "checks what each stored: fetch, then build; after the build it forks into the quality "
     "check, the coverage snapshot, the nightly analyses (then their check) and the price check "
-    "(then the ready marker and the wait for the Claude session's published commit). Coverage "
-    "and the nightly check join before the site rebuild; everything joins before the run is "
-    "closed. Any failure interrupts the region: the run is marked failed and an alert is "
-    "emailed. The Claude session runs at 00:00 Italy time. Every 3 hours a GitHub workflow "
-    "audits the run log.",
+    "(then the ready marker). Coverage and the nightly check join before the site rebuild. Once "
+    "the prices and the nightly numbers are checked, a decision skips the analysis after an "
+    "NYSE holiday; otherwise Airflow calls Claude's analysis and its reports (the next "
+    "diagram). Everything joins before the run is closed. Any failure interrupts the region: "
+    "the run is marked failed and an alert is emailed. Every 3 hours a GitHub workflow audits "
+    "the run log.",
 )
-o.frame(10, 10, 1280, 740)
-o.add('<rect class="u-part" x="24" y="46" width="1252" height="700"/>')
-o.add('<path class="u-partl" d="M24,246 H1276 M24,476 H1276 M24,576 H1276 M50,46 V746"/>')
+o.frame(10, 10, 1280, 640)
+o.add('<rect class="u-part" x="24" y="46" width="1252" height="600"/>')
+o.add('<path class="u-partl" d="M24,246 H1276 M24,476 H1276 M50,46 V646"/>')
 o.lane_label(37, 146, "Airflow · VM")
 o.lane_label(37, 361, "Azure job runs")
-o.lane_label(37, 526, "Claude")
-o.lane_label(37, 661, "GitHub")
+o.lane_label(37, 561, "GitHub")
 
 
 def bar(d, x, y1, y2):
@@ -1383,8 +1383,6 @@ cp = o.action(616, A1 - 20, 90, 40, ["Check", "the prices"])
 o.edge([(602.5, A1), (cp.l, A1)])
 mr = o.action(722, A1 - 20, 80, 40, ["Mark", "ready"])
 o.edge([(cp.r, A1), (mr.l, A1)])
-we = o.action(818, A1 - 20, 110, 40, ["Wait for the", "session's commit"])
-o.edge([(mr.r, A1), (we.l, A1)])
 ni = o.action(616, B1 - 20, 90, 40, ["Nightly", ("db nightly", "u-objm")])
 o.edge([(602.5, B1), (ni.l, B1)])
 cn = o.action(722, A2 - 20, 90, 40, ["Check the", "nightly"])
@@ -1393,29 +1391,38 @@ co = o.action(616, B2 - 20, 90, 40, ["Coverage", ("db coverage", "u-objm")])
 o.edge([(602.5, B2), (co.l, B2)])
 qu = o.action(616, B3 - 20, 90, 40, ["Quality", ("db check", "u-objm")])
 o.edge([(602.5, B3), (qu.l, B3)])
+# the site, once the coverage and the nightly numbers are stored
 bar(o, 838, 186, 372)
 o.edge([(cn.r, A2), (835.5, A2)])
 o.edge([(co.r, B2), (835.5, B2)])
 ps = o.action(852, A2 - 20, 90, 40, ["Rebuild", "the site"])
 o.edge([(840.5, A2), (ps.l, A2)])
-bar(o, 962, 100, 432)
-o.edge([(we.r, A1), (959.5, A1)])
-o.edge([(ps.r, A2), (959.5, A2)])
-o.edge([(qu.r, B3), (959.5, B3)])
-fi = o.action(978, A1 - 20, 80, 40, ["Close the", "run (ok)"])
-o.edge([(964.5, A1), (fi.l, A1)])
-o.final(1090, A1)
-o.edge([(fi.r, A1), (1079, A1)])
+# the analysis, once the prices and the nightly numbers are checked
+bar(o, 818, 100, 165)
+o.edge([(mr.r, A1), (815.5, A1)])
+o.edge([(790, cn.t), (790, 155), (815.5, 155)])
+o.diamond(846, A1)
+o.edge([(820.5, A1), (833, A1)])
+ca = o.action(874, A1 - 20, 82, 40, ["Analysis,", "reports"], call=True)
+o.edge([(859, A1), (ca.l, A1)])
+o.g(858, A1 - 24, "[session]")
+o.diamond(976, A1)
+o.edge([(ca.r, A1), (963, A1)])
+o.edge([(846, A1 - 13), (846, 70), (976, 70), (976, A1 - 13)])
+o.g(852, 66, "[after an NYSE holiday]")
+bar(o, 1004, 100, 432)
+o.edge([(989, A1), (1001.5, A1)])
+o.edge([(ps.r, A2), (1001.5, A2)])
+o.edge([(qu.r, B3), (1001.5, B3)])
+fi = o.action(1018, A1 - 20, 72, 40, ["Close the", "run (ok)"])
+o.edge([(1006.5, A1), (fi.l, A1)])
+o.final(1118, A1)
+o.edge([(fi.r, A1), (1107, A1)])
 o.note(
-    978,
-    286,
-    164,
-    [
-        "each a run of stock-ingest,",
-        "started through Azure's API;",
-        "Airflow waits in its",
-        "triggerer (deferred)",
-    ],
+    1012,
+    256,
+    132,
+    ["each a run of", "stock-ingest via", "Azure's API, waited", "for in the triggerer"],
 )
 o.note(
     452,
@@ -1429,54 +1436,163 @@ o.flow_final(1219, 196)
 o.edge([(1219, al.b), (1219, 187)])
 o.note(1162, 300, 108, ["a failed step", "(after retries)", "or a wait past", "its limit"])
 
-# lane 3: the Claude session
-C = 526
-hourglass(o, 70, C, ["00:00 Italy", "Tue–Sat"])
-wp = o.action(98, C - 20, 140, 40, ["Wait for the newest", "price (up to 1 h)"])
-o.edge([(79, C), (wp.l, C)])
-nt = o.action(258, C - 22, 140, 44, ["Notes, reports,", "validate"], call=True)
-o.edge([(wp.r, C), (nt.l, C)])
-cm = o.action(418, C - 20, 112, 40, ["Commit to main"])
-o.edge([(nt.r, C), (cm.l, C)])
-em = o.action(550, C - 20, 100, 40, ["Email the run"])
-o.edge([(cm.r, C), (em.l, C)])
-o.final(680, C)
-o.edge([(em.r, C), (669, C)])
-
-# lane 4: GitHub
-G = 660
-pg = o.action(420, G - 20, 140, 40, ["Pages publishes", "the site"])
-o.edge([(474, cm.b), (474, pg.t)])
-o.g(480, 600, "push")
-o.edge([(ps.cx, ps.b), (ps.cx, G + 8), (pg.r, G + 8)])
-o.g(ps.cx + 6, 560, "workflow_dispatch")
-o.flow_final(490, 724)
-o.edge([(490, pg.b), (490, 715)])
-o.add(f'<path class="u-line dash" d="M540,{pg.t} V600 H826 V{we.b}" marker-end="url(#u7-a)"/>')
-o.g(832, 596, "read through the GitHub API")
+# lane 3: GitHub
+G = 560
+pg = o.action(820, G - 20, 140, 40, ["Pages publishes", "the site"])
+o.edge([(ps.cx, ps.b), (ps.cx, pg.t)])
+o.g(ps.cx + 6, 500, "workflow_dispatch")
+o.flow_final(pg.cx, 624)
+o.edge([(pg.cx, pg.b), (pg.cx, 615)])
 hourglass(o, 70, G, ["every 3 h"], below=False)
 au = o.action(98, G - 20, 120, 40, ["Audit the", "run log"])
 o.edge([(79, G), (au.l, G)])
 o.diamond(254, G)
 o.edge([(au.r, G), (241, G)])
-o.final(254, 720)
-o.edge([(254, G + 13), (254, 709)])
-o.g(262, 706, "[ok]")
+o.final(254, 620)
+o.edge([(254, G + 13), (254, 609)])
+o.g(262, 606, "[ok]")
 wf = o.action(292, G - 20, 108, 40, ["Fail: GitHub", "emails you"])
 o.edge([(267, G), (wf.l, G)])
-o.flow_final(346, 724)
-o.edge([(346, wf.b), (346, 715)])
+o.flow_final(346, 624)
+o.edge([(346, wf.b), (346, 615)])
 o.note(
-    600,
-    682,
-    300,
+    440,
+    528,
+    330,
     [
         "pipeline-watch.yml, outside Airflow: the last due",
-        "night ran ok, and on weekdays a quotes run in the",
-        "last 2 hours; it catches Airflow being down",
+        "night ran ok, on weekdays a quotes run in the last",
+        "2 hours, and no run request waiting over an hour;",
+        "it catches Airflow being down",
     ],
 )
 OSVG_NIGHT = o.svg()
+
+# ---------------------------------------------------------------- activity: the analysis
+n = D(
+    "u14",
+    1300,
+    500,
+    "act",
+    "Analysis, reports",
+    "UML activity diagram of Claude's analysis and its reports (stock_orch.steps), called by "
+    "both DAGs with a run key and the subjects. Airflow opens the analysis run and starts the "
+    "Claude routine through its API, sending the run key and the trading day, then waits in "
+    "its triggerer. Claude, in a fresh session, reads the standing guide, the stored numbers "
+    "and the earlier analyses through the application, saves one analysis per subject and "
+    "submits the run. Airflow then runs the stock-report job three times (render the PDFs "
+    "into Blob storage, validate them, email them), checks the report, and rebuilds the site, "
+    "which GitHub Pages publishes.",
+)
+n.frame(10, 10, 1280, 480)
+n.add('<rect class="u-part" x="24" y="46" width="1252" height="430"/>')
+n.add('<path class="u-partl" d="M24,166 H1276 M24,276 H1276 M24,386 H1276 M50,46 V476"/>')
+n.lane_label(37, 106, "Airflow")
+n.lane_label(37, 221, "Claude")
+n.lane_label(37, 331, "stock-report runs")
+n.lane_label(37, 431, "GitHub")
+NA, NC, NJ, NG = 106, 221, 331, 431
+n.add(f'<rect class="u-node" x="62" y="{NA - 10}" width="18" height="20"/>')  # parameter
+n.g(60, NA + 26, "run key,", "start")
+n.g(60, NA + 39, "subjects", "start")
+n1 = n.action(100, NA - 22, 140, 44, ["Open the run,", "start the routine"])
+n.edge([(80, NA), (n1.l, NA)])
+n2 = n.action(330, NA - 22, 150, 44, ["Wait for the submit", "(every 5 min, 4 h)"])
+n.edge([(n1.r, NA), (n2.l, NA)])
+# Claude
+c1 = n.action(100, NC - 22, 180, 44, ["Read the guide, the", "numbers, earlier analyses"])
+n.edge([(n1.cx, n1.b), (n1.cx, c1.t)], dashed=True)
+n.g(n1.cx + 6, 150, "routine fire: mode, run_key, trading_day")
+c2 = n.action(300, NC - 22, 150, 44, ["Research, write,", "save each subject"], call=False)
+n.edge([(c1.r, NC), (c2.l, NC)])
+c3 = n.action(470, NC - 22, 110, 44, ["Submit", "the run"])
+n.edge([(c2.r, NC), (c3.l, NC)])
+n.flow_final(612, NC)
+n.edge([(c3.r, NC), (603, NC)])
+n.edge([(c3.cx, c3.t), (c3.cx, 150), (n2.cx + 30, 150), (n2.cx + 30, n2.b)], dashed=True)
+n.note(
+    1000,
+    180,
+    270,
+    [
+        "only through the application, with the",
+        "nightly key: no commit, PDF or email",
+    ],
+)
+# the report job
+j1 = n.action(660, NJ - 20, 110, 40, ["Render", ("render RUN", "u-objm")])
+n.edge([(n2.r, NA), (j1.cx, NA), (j1.cx, j1.t)])
+j2 = n.action(790, NJ - 20, 110, 40, ["Validate", ("validate RUN", "u-objm")])
+n.edge([(j1.r, NJ), (j2.l, NJ)])
+j3 = n.action(920, NJ - 20, 110, 40, ["Email", ("email RUN", "u-objm")])
+n.edge([(j2.r, NJ), (j3.l, NJ)])
+n.note(100, 310, 250, ["PDFs into Blob storage; one email per", "person on the list, once per run"])
+n4 = n.action(920, NA - 20, 110, 40, ["Check", "the report"])
+n.edge([(j3.cx, j3.t), (j3.cx, n4.b)])
+n5 = n.action(1060, NA - 20, 100, 40, ["Rebuild", "the site"])
+n.edge([(n4.r, NA), (n5.l, NA)])
+n.final(1200, NA)
+n.edge([(n5.r, NA), (1189, NA)])
+gp = n.action(1040, NG - 20, 140, 40, ["Pages publishes", "the site"])
+n.edge([(n5.cx, n5.b), (n5.cx, gp.t)])
+n.g(n5.cx + 6, 380, "workflow_dispatch")
+n.flow_final(1230, NG)
+n.edge([(gp.r, NG), (1221, NG)])
+OSVG_ANALYSIS = n.svg()
+
+# ---------------------------------------------------------------- activity: extra analyses
+x = D(
+    "u15",
+    1300,
+    230,
+    "act",
+    "stock_analysis",
+    "UML activity diagram of an extra analysis: every 15 minutes, or started by hand, Airflow "
+    "takes the oldest run request; with none it stops. Otherwise it opens its run log; for a "
+    "recompute request it runs the nightly numbers again on stock-ingest and checks them; then "
+    "it calls Claude's analysis and its reports for the request's subjects and closes the run.",
+)
+x.frame(10, 10, 1280, 210)
+x.add('<rect class="u-part" x="24" y="46" width="1252" height="170"/>')
+x.add('<path class="u-partl" d="M24,131 H1276 M50,46 V216"/>')
+x.lane_label(37, 88, "Airflow")
+x.lane_label(37, 173, "Azure")
+XA, XB = 88, 173
+hourglass(x, 72, XA, None)
+x.t(60, 124, "every 15 min, or by hand", "u-g")
+x1 = x.action(100, XA - 20, 110, 40, ["Take the oldest", "run request"])
+x.edge([(81, XA), (x1.l, XA)])
+x.diamond(240, XA)
+x.edge([(x1.r, XA), (227, XA)])
+x.flow_final(240, 118)
+x.edge([(240, XA + 13), (240, 109)])
+x.g(254, 122, "[none]")
+x2 = x.action(280, XA - 20, 90, 40, ["Open the", "run log"])
+x.edge([(253, XA), (x2.l, XA)])
+x.diamond(400, XA)
+x.edge([(x2.r, XA), (387, XA)])
+x3 = x.action(440, XB - 20, 120, 40, ["Nightly again", ("db nightly", "u-objm")])
+x.edge([(400, XA + 13), (400, XB), (x3.l, XB)])
+x.g(406, 150, "[recompute]")
+x4 = x.action(590, XA - 20, 100, 40, ["Check the", "nightly"])
+x.edge([(x3.r, XB), (x4.cx, XB), (x4.cx, x4.b)])
+x.diamond(720, XA)
+x.edge([(x4.r, XA), (707, XA)])
+x.edge([(400, XA - 13), (400, 58), (720, 58), (720, XA - 13)])
+x.g(406, 54, "[analysis]")
+x5 = x.action(752, XA - 20, 110, 40, ["Analysis,", "reports"], call=True)
+x.edge([(733, XA), (x5.l, XA)])
+x6 = x.action(886, XA - 20, 90, 40, ["Close the", "run"])
+x.edge([(x5.r, XA), (x6.l, XA)])
+x.final(1010, XA)
+x.edge([(x6.r, XA), (999, XA)])
+x.note(
+    1040,
+    64,
+    220,
+    ["requests: ops_run_request,", "made by Claude or Babak", "through the application"],
+)
+OSVG_EXTRA = x.svg()
 
 # ---------------------------------------------------------------- activity: the hourly quotes
 q = D(
@@ -1527,8 +1643,9 @@ r = D(
     "stm",
     "ops_pipeline_run",
     "UML state machine of a pipeline run: it starts running, becomes ready when the data "
-    "checks pass, and ok when the evening commit is published; a failed step while running "
-    "or ready makes it failed. ok and failed are final.",
+    "checks pass, and ok when the reports are emailed and the site rebuilt (or the analysis "
+    "was skipped after an NYSE holiday); a failed step while running or ready makes it "
+    "failed. ok and failed are final.",
 )
 r.frame(10, 10, 1280, 210)
 RY = 90
@@ -1540,7 +1657,7 @@ r.edge([(ru.r, RY), (re_.l, RY)])
 r.g(355, RY - 8, "ingest finished, prices fresh / mark_ready", "middle")
 ok_ = r.state(890, RY - 20, 120, 40, "ok")
 r.edge([(re_.r, RY), (ok_.l, RY)])
-r.g(755, RY - 8, "evening commit published / finish", "middle")
+r.g(755, RY - 8, "reports emailed, site rebuilt / finish", "middle")
 r.final(1070, RY)
 r.edge([(ok_.r, RY), (1059, RY)])
 fa = r.state(500, 160, 120, 40, "failed")
@@ -1568,9 +1685,10 @@ p = D(
     "UML deployment diagram: in Azure, a free B2ats v2 virtual machine runs Airflow's "
     "always-on parts in Docker (scheduler, DAG processor, triggerer, the execution API); a "
     "Container Apps environment runs the Airflow UI as an app that scales to zero and the "
-    "stock-ingest and stock-quotes jobs, which Airflow starts; the PostgreSQL server "
+    "stock-ingest, stock-quotes and stock-report jobs, which Airflow starts; the PostgreSQL server "
     "stock-db-bk holds the stock and airflow databases; Blob storage keeps the task logs; App "
-    "Service runs the web API. Anthropic runs the scheduled Claude session, GitHub the Pages "
+    "Service runs the web API and its operations; a second Blob account keeps the report PDFs. "
+    "Anthropic runs the Claude routine that Airflow starts, GitHub the Pages "
     "and pipeline-watch workflows, Brevo sends the emails, and the PC runs the same Docker "
     "setup for development.",
 )
@@ -1584,12 +1702,15 @@ artifact(p, 70, 238, 180, "triggerer", "«component»")
 artifact(p, 258, 238, 180, "api-server · execution", "«component»")
 artifact(p, 70, 284, 368, "DAGs · stock_orch · stock_analysis.pipeline")
 ca = node3d(p, 478, 110, 424, 230, "«executionEnvironment»", "Container Apps environment", 8)
-artifact(p, 494, 152, 392, "airflow-ui · api-server · core, scales to zero", "«container app»")
-artifact(p, 494, 204, 392, "stock-ingest · fetch, build, check, coverage, nightly", "«job»")
-artifact(p, 494, 256, 392, "stock-quotes · db quotes", "«job»")
+artifact(p, 494, 148, 392, "airflow-ui · api-server · core, scales to zero", "«container app»")
+artifact(p, 494, 192, 392, "stock-ingest · fetch, build, check, coverage, nightly", "«job»")
+artifact(p, 494, 236, 392, "stock-quotes · db quotes", "«job»")
+artifact(p, 494, 280, 392, "stock-report · render, validate, email", "«job»")
 db = artifact(p, 42, 362, 420, "stock-db-bk · databases stock, airflow", "«database»")
-blob = artifact(p, 42, 418, 420, "Blob storage · Airflow task logs", "«artifact»")
-api = artifact(p, 478, 362, 424, "stock-api-bk · App Service, api/app.py", "«executionEnvironment»")
+blob = artifact(p, 42, 418, 420, "Blob storage · task logs; report PDFs", "«artifact»")
+api = artifact(
+    p, 478, 362, 424, "stock-api-bk · App Service, api/ (operations)", "«executionEnvironment»"
+)
 # inside Azure
 p.edge([(252, 340), (252, 362)], arrow=False)
 p.g(232, 354, "SQL")
@@ -1601,7 +1722,7 @@ p.g(42, 486, "the scheduler writes the task logs to Blob; the UI reads them ther
 p.g(478, 424, "the jobs, the UI and the web API read and write stock-db-bk", "start")
 # outside
 an = node3d(p, 970, 64, 300, 90, "«cloud»", "Anthropic")
-artifact(p, 986, 104, 268, "Scheduled Claude session", "«executionEnvironment»")
+artifact(p, 986, 104, 268, "Claude routine, started by Airflow", "«executionEnvironment»")
 gh = node3d(p, 970, 196, 300, 140, "«cloud»", "GitHub")
 artifact(p, 986, 238, 268, "pages.yml · pipeline-watch.yml", "«workflow»")
 artifact(p, 986, 286, 268, "Pages site", "«artifact»")
@@ -1610,20 +1731,24 @@ pc = node3d(p, 970, 466, 300, 66, "«device»", "PC: Docker for development, bro
 p.edge([(986, 123), (940, 123), (940, 381), (902, 381)], arrow=False)
 p.g(946, 170, "HTTPS")
 p.edge([(1120, an.b), (1120, gh.t - 10)], arrow=False)
-p.g(1126, 180, "git push")
+p.g(1126, 180, "reads main")
 p.edge([(916, 260), (970, 260)], arrow=False)
 p.g(928, 252, "GitHub API")
 p.edge([(916, 405), (970, 405)], arrow=False)
 p.g(928, 398, "alerts")
 p.edge([(970, 500), (930, 500), (930, 171), (902, 171)], arrow=False)
 p.g(860, 492, "HTTPS, your IP only", "start")
+p.edge([(300, 102), (300, 90), (960, 90), (960, 113), (986, 113)], arrow=False)
+p.g(620, 86, "starts the routine (HTTPS)", "middle")
 OSVG_DEPLOY = p.svg()
 
 ORCH = f"""<section id="orchestration">
   <h2>The nightly pipeline, in UML</h2>
 {fig(OSVG_NIGHT, "Activity diagram: one weekday night of the Airflow DAG <code>stock_nightly</code>. Airflow starts each heavy step as a run of the Azure job <code>stock-ingest</code>, checks what it stored, and alerts when a step fails or doesn't come.")}
+{fig(OSVG_ANALYSIS, "Activity diagram: Claude's analysis and its reports (<code>stock_orch.steps</code>), the same in both DAGs. Airflow starts Claude and waits; Claude works only through the application; Airflow does everything after it.")}
+{fig(OSVG_EXTRA, "Activity diagram: the DAG <code>stock_analysis</code>, for an analysis asked for between nights.")}
 {fig(OSVG_QUOTES, "Activity diagram: the hourly DAG <code>stock_quotes</code>.")}
-{fig(OSVG_STATE, "State machine: the status of a run in <code>ops_pipeline_run</code>, which the session's marker and the audit read.")}
+{fig(OSVG_STATE, "State machine: the status of a run in <code>ops_pipeline_run</code>, which the audit reads.")}
 {fig(OSVG_DEPLOY, "Deployment diagram: where each part runs on Azure, and how they talk.")}
 </section>
 """
