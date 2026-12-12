@@ -162,7 +162,10 @@ every day at 05:15 UTC, or by hand (`workflow_dispatch`). The top bar has four m
       EV / EBITDA, each month-end close against the trailing twelve months of the latest
       period announced by that day (its earnings release), in that period's latest, corrected
       version, as data providers show history (#49; `ratio_history.monthly` in the ticker
-      JSON). P/E is on EPS from continuing operations. Plus "Now" (today's price),
+      JSON). P/E is on EPS from continuing operations; price / book on equity less preferred
+      stock; EV / EBITDA on enterprise value with leases, minority interests and preferred
+      stock, less cash and marketable securities, over EBITDA plus lease costs and income from
+      stakes in other companies (#51). Plus "Now" (today's price),
       with the company's own median over the last 120 months and, for the four multiples,
       its cheap zone (lowest month up to the bottom quarter, the screener's
       `cheap_percentile`); then every fiscal year as a table, its multiples on the year's

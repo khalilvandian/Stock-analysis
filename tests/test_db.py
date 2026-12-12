@@ -651,6 +651,78 @@ def test_custom_tags_are_summed_and_signed(con, monkeypatch) -> None:
     assert x["scale"].iloc[0] == -1.0  # stored negative, like the other capex
 
 
+def test_custom_totals_mix_own_and_standard_tags_by_filing_window(con, monkeypatch) -> None:
+    """#50: Coca-Cola's debt is its own loans-and-notes line (from the data sets, dated at the
+    month end) plus standard tags from its company facts (dated on the real day): one total per
+    filing, at the real day. PulteGroup's NotesPayable counts only in the filings from 2018
+    (filed_from); `first` puts a company's own line before the standard tags."""
+    from stock_analysis.db import build as b
+
+    rules = {"custom_tag": [
+        {"symbol": "AAA", "item": "total_debt",
+         "tags": ["LoansAndNotesPayable", "us-gaap:LongTermDebtNoncurrent"]},
+        {"symbol": "AAA", "item": "total_debt", "filed_from": "2018-01-01",
+         "tags": ["us-gaap:NotesPayable"]},
+        {"symbol": "AAA", "item": "d_and_a", "first": True, "tags": ["DandAAndOther"]},
+    ]}  # fmt: skip
+    monkeypatch.setattr(b, "load_companies", lambda: rules)
+    with con.begin() as conn:
+        conn.execute(text(
+            "INSERT INTO core_company (symbol, cik) VALUES ('AAA', 1001) "
+            "ON CONFLICT (symbol) DO UPDATE SET cik = 1001"
+        ))  # fmt: skip
+        fetch = {src: conn.execute(text(
+            "INSERT INTO raw_fetch (source, request_key, fetched_at, loaded_at, status) "
+            "VALUES (:s, 'q', '2026-01-01', '2026-01-01', 'ok') RETURNING fetch_id"
+        ), {"s": src}).scalar() for src in ("sec_fsds", "sec_companyfacts")}  # fmt: skip
+        own = [("custom:LoansAndNotesPayable", None, "2016-06-30", 13901e6),
+               ("custom:DandAAndOther", "2016-04-02", "2016-07-01", 2710e6)]  # fmt: skip
+        for concept, start, end, v in own:
+            conn.execute(text(
+                "INSERT INTO raw_sec_xbrl_fact (fetch_id, cik, accn, form, filed, concept, unit, "
+                "period_start, period_end, value, custom) VALUES (:f, 1001, 'a1', '10-Q', "
+                "'2016-07-28', :c, 'USD', :s, :e, :v, TRUE)"
+            ), {"f": fetch["sec_fsds"], "c": concept, "s": start, "e": end, "v": v})  # fmt: skip
+        standard = [("LongTermDebtNoncurrent", "2016-07-01", 29252e6),
+                    ("NotesPayable", "2016-07-01", 35e6)]  # fmt: skip
+        for tag, end, v in standard:
+            conn.execute(text(
+                "INSERT INTO raw_sec_fact (fetch_id, cik, taxonomy, tag, unit, period_end, value, "
+                "form, filed, accn) VALUES (:f, 1001, 'us-gaap', :t, 'USD', :e, :v, '10-Q', "
+                "'2016-07-28', 'a1')"
+            ), {"f": fetch["sec_companyfacts"], "t": tag, "e": end, "v": v})  # fmt: skip
+        _, tags = b.load_items()
+        x = b.custom_facts(conn, tags)
+    debt = x[x["item"] == "total_debt"]
+    assert len(debt) == 1 and debt["value"].iloc[0] == 13901e6 + 29252e6  # not the 35m
+    assert debt["period_end"].iloc[0] == "2016-07-01"
+    da = x[x["item"] == "d_and_a"]
+    assert da["priority"].iloc[0] == 0 and debt["priority"].iloc[0] == 200
+
+
+def test_no_debt_and_skipped_items(monkeypatch) -> None:
+    """[[no_debt]]: total debt 0 at each SEC balance-sheet date before `until`; [[skip_item]]:
+    none of the company's values for the item."""
+    from stock_analysis.db import build as b
+
+    skip = {"symbol": "AAA", "item": "long_term_marketable_securities"}
+    rules = {"no_debt": [{"symbol": "AAA", "until": "2022-07-01"}], "skip_item": [skip]}
+    monkeypatch.setattr(b, "load_companies", lambda: rules)
+    row = {"symbol": "AAA", "source": "sec", "period_type": "I", "value": 1.0, "priority": 1}
+    c = pd.DataFrame([
+        {**row, "item": "total_assets", "period_end": "2022-03-31"},
+        {**row, "item": "total_assets", "period_end": "2022-09-30"},
+        {**row, "item": "long_term_marketable_securities", "period_end": "2022-03-31"},
+        {**row, "symbol": "BBB", "item": "long_term_marketable_securities",
+         "period_end": "2022-03-31"},
+    ])  # fmt: skip
+    out = b.skip_items(b.no_debt(c))
+    debt = out[out["item"] == "total_debt"]
+    assert debt[["period_end", "value"]].values.tolist() == [["2022-03-31", 0.0]]
+    kept = out[out["item"] == "long_term_marketable_securities"]
+    assert kept["symbol"].tolist() == ["BBB"]
+
+
 def test_share_class_reads_the_listed_class_and_its_own_tag(con, monkeypatch) -> None:
     """AAA's diluted EPS per class A (the item's sec_class tag); BBB files basic only
     (Berkshire), named for it in [[share_class]] tags. Other classes and tags are ignored."""
@@ -986,7 +1058,7 @@ def test_data_open_picks_the_api_when_configured(monkeypatch) -> None:
 
 def test_companies_config_is_well_formed() -> None:
     """config/companies.toml parses and every entry has the keys the build reads."""
-    from stock_analysis.db.build import load_companies
+    from stock_analysis.db.build import load_companies, load_items
 
     cfg = load_companies()
     for c in cfg.get("share_class", []):
@@ -994,7 +1066,16 @@ def test_companies_config_is_well_formed() -> None:
         for r in c.get("convert", []):
             assert {"item", "concept", "member", "factor"} <= set(r) and float(r["factor"]) > 0
         assert all(isinstance(v, list) for v in c.get("tags", {}).values())
+    _, tags = load_items()
+    items = set(tags["item"])
     for c in cfg.get("custom_tag", []):
-        assert c["symbol"] and c["item"] and c["tags"]
+        assert c["symbol"] and c["item"] in items and c["tags"]
+        assert set(c) <= {"symbol", "item", "tags", "note", "filed_from", "filed_until", "first"}
+        for k in ("filed_from", "filed_until"):
+            assert k not in c or len(str(c[k])) == 10
+    for c in cfg.get("no_debt", []) + cfg.get("skip_item", []):
+        assert c["symbol"] and c["note"]
+    for c in cfg.get("skip_item", []):
+        assert c["item"] in items
     for c in cfg.get("predecessor", []):
         assert c["symbol"] and int(c["cik"]) and c["until"]

@@ -188,6 +188,16 @@ def test_companyfacts_keeps_only_mapped_tags() -> None:
     assert df.loc[df["tag"] == "Assets", "period_start"].isna().all()
 
 
+def test_mapped_tags_include_the_standard_tags_one_company_uses(monkeypatch) -> None:
+    """#50: a [[custom_tag]] tag with its taxonomy is kept from company facts too."""
+    rules = {"custom_tag": [{"symbol": "AAA", "item": "total_debt",
+                             "tags": ["us-gaap:SeniorNotes", "OwnTag"]}]}  # fmt: skip
+    monkeypatch.setattr(sec, "load_companies", lambda: rules)
+    keep = sec.mapped_tags()
+    assert ("us-gaap", "SeniorNotes") in keep and ("us-gaap", "Revenues") in keep
+    assert not any(t == "OwnTag" for _, t in keep)
+
+
 def test_never_known_before_the_stored_period_end() -> None:
     """#49: AutoZone's quarter ends 2019-05-04 and is stored at its slot's month end, May 31;
     released 2019-05-21, it counts from May 31, not before."""

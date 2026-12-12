@@ -94,11 +94,11 @@ group = "size_price"
 unit = "$bn"
 better = "none"
 period = "now"
-definition = "Price of the whole business: the shares plus the debt, less the cash."
-formula = "market_cap + net_debt"
-sources = { tradingview = "enterprise_value_fq" }
-used_in = ["EV / EBITDA", "DCF (equity = enterprise value - net debt)"]
-example = { symbol = "BSX", value = 78.14, as_of = "2026-10-26", working = "66.06 + 12.085" }
+definition = "Price of the whole business: the shares plus everything owed to lenders and other owners (debt, leases, minority interests, preferred stock), less the cash and marketable securities (short and long term). Stakes in other companies are kept, as data providers measure it (#51)."
+formula = "market_cap + total_debt + operating_lease_liability + finance_lease_liability + minority_interest + preferred_stock - cash - short_term_investments - long_term_marketable_securities"
+sources = { sector = "enterprise_value", tradingview = "enterprise_value_fq" }
+used_in = ["EV / EBITDA"]
+example = { symbol = "BSX", value = 74.617, as_of = "2026-11-17", working = "62.371 + 11.953 + 0.536 + 0.123 + 0.243 - 0.609" }
 vector = "context"
 
 # --- Balance sheet --------------------------------------------------------------------
@@ -1113,11 +1113,11 @@ group = "valuation"
 unit = "x"
 better = "lower"
 period = "now"
-definition = "Price of the whole business against its operating earnings; unaffected by how it is financed."
-formula = "enterprise_value / ebitda"
+definition = "Price of the whole business against its operating earnings; unaffected by how it is financed. The EBITDA adds the lease costs and the income from stakes in other companies, which the enterprise value also counts (#51)."
+formula = "enterprise_value / (ebitda + lease_cost + equity_income)"
 sources = { sector = "ev_to_ebitda", tradingview = "enterprise_value_ebitda_ttm" }
 used_in = ["peer screen", "cheap score"]
-example = { symbol = "BSX", value = 13.86, as_of = "2026-10-26", working = "78.14 / 5.637" }
+example = { symbol = "BSX", value = 13.10, as_of = "2026-11-17", working = "74.617 / (5.580 + 0.117)" }
 vector = "candidate"
 
 [[metric]]
@@ -1155,11 +1155,11 @@ group = "valuation"
 unit = "x"
 better = "lower"
 period = "now"
-definition = "Market value against book equity."
-formula = "market_cap / book_equity"
+definition = "Market value against the common shareholders' book equity: equity less preferred stock (#52)."
+formula = "market_cap / (equity - preferred_stock)"
 sources = { sector = "price_to_book", tradingview = "price_book_fq", yahoo = "priceToBook" }
 used_in = ["Lynch category: asset play (< 1)"]
-example = { symbol = "BSX", value = 2.65, as_of = "2026-10-26", working = "66.06 / 24.93" }
+example = { symbol = "BSX", value = 2.43, as_of = "2026-11-17", working = "62.371 / 25.63" }
 vector = "candidate"
 
 [[metric]]

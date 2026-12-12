@@ -705,9 +705,10 @@ reason (docs/COVERAGE.md).
 | `v_fundamental_latest` | Company, item and period | The latest filed version |
 | `v_quote_latest` | Company (symbol) | Its newest intraday quote: price, change, volume, session, `fetched_at` and `price_at` (fetch time less the delay while the market is open; empty outside the session, when the price is the latest close). Reads `raw_tv_quote` directly, on purpose: a quote is shown as it came, and rebuilding core every hour would cost far more than it adds |
 
-## The 17 items
+## The 26 items
 
-The full field lists are in `config/db_items.toml`.
+The full field lists are in `config/db_items.toml`. A derived item marked fallback is used only
+where the company reports no figure of its own (`derive_mode`, rule 3 below).
 
 | Item | Kind | Derived as | Yahoo (first field) | history.csv |
 |---|---|---|---|---|
@@ -717,17 +718,31 @@ The full field lists are in `config/db_items.toml`.
 | `ebitda` | flow | operating_income + d_and_a | EBITDA (fallback) | ebitda |
 | `net_income` | flow | none | Net Income | net_income |
 | `eps_diluted` | flow | none | Diluted EPS | eps |
+| `eps_continuing` | flow | eps_diluted (fallback) | none | none |
 | `interest_expense` | flow | none | Interest Expense | none |
 | `operating_cf` | flow | none | Operating Cash Flow | operating_cf |
-| `capex` | flow, negative | none | Capital Expenditure | capex |
+| `capex` | flow, negative | the sum of its lines (fallback) | Capital Expenditure | capex |
+| `lease_cost` | flow | operating + variable + short-term lease cost - sublease income | none | none |
+| `equity_income` | flow | none | Earnings From Equity Interest Net Of Tax | none |
 | `cash` | instant | none | Cash And Cash Equivalents | cash |
-| `short_term_debt` | instant | none | Current Debt | short_term_debt |
-| `long_term_debt` | instant | none | Long Term Debt | long_term_debt |
-| `total_debt` | instant | short_term_debt + long_term_debt | Total Debt (fallback) | total_debt |
+| `short_term_investments` | instant | none | Other Short Term Investments | none |
+| `long_term_marketable_securities` | instant | none | none | none |
+| `short_term_debt` | instant | current long-term debt + commercial paper + short-term borrowings (fallback) | Current Debt | short_term_debt |
+| `long_term_debt` | instant | all long-term debt - its current part (fallback) | Long Term Debt | long_term_debt |
+| `total_debt` | instant | long_term_debt + short_term_debt (fallback) | none | total_debt |
+| `operating_lease_liability` | instant | current + noncurrent (fallback) | none | none |
+| `finance_lease_liability` | instant | current + noncurrent (fallback) | none | none |
+| `minority_interest` | instant | none | Minority Interest | none |
+| `preferred_stock` | instant | none | Preferred Stock | none |
 | `total_assets` | instant | none | Total Assets | none |
-| `total_liabilities` | instant | none | Total Liabilities Net Minority Interest | none |
+| `total_liabilities` | instant | liabilities and equity - total equity - temporary equity (fallback) | Total Liabilities Net Minority Interest | none |
 | `equity` | instant | none | Stockholders Equity | none |
 | `shares_outstanding` | instant | none | Ordinary Shares Number | none |
+
+Total debt is every debt line of the balance sheet, leases not included (#50): Yahoo's Total
+Debt is not used because it includes them (Amazon, September 2025: $50.7bn of debt and $84.7bn
+of leases). The leases, minority interests, preferred stock, marketable securities, lease cost
+and equity income are the parts of enterprise value and its EBITDA (#51, `docs/DECISIONS.md`).
 
 Free cash flow, net debt and market value are calculated in the views, not stored.
 
@@ -742,19 +757,28 @@ Free cash flow, net debt and market value are calculated in the views, not store
    for an item stated only in another class's units, times the charter's fixed ratio:
    Berkshire's shares, in Class A units, x 1,500 for BRK.B; `not_from_yahoo` for Yahoo values
    in the wrong class's units), from the
-   data sets and full filings (`raw_sec_xbrl_fact`). A company whose earlier filings are under a predecessor's CIK (`[[predecessor]]` in
-   `config/companies.toml`) reads that CIK too, for periods ending before the new CIK's
-   first 10-K or 10-Q.
+   data sets and full filings (`raw_sec_xbrl_fact`). A `[[custom_tag]]` tag written with its
+   taxonomy (`us-gaap:SeniorNotes`) is a standard tag only that company uses for the item,
+   read from its company facts; the lines of one filing are summed by month (the data sets
+   date a 52/53-week company's balance sheet at the month end), `filed_from` / `filed_until`
+   limit a rule to the filings of a window (a company that changed which tag is the
+   balance-sheet line), and `first = true` tries the company's own line before the standard
+   tags (Microsoft's D&A). `[[no_debt]]` gives total debt 0 at each balance-sheet date of a
+   company that had no borrowings; `[[skip_item]]` drops an item whose standard tags mean
+   something else at that company (Edison's decommissioning trusts). A company whose earlier
+   filings are under a predecessor's CIK (`[[predecessor]]` in `config/companies.toml`) reads
+   that CIK too, for periods ending before the new CIK's first 10-K or 10-Q.
 2. **One source per period:** for each company, item, period type and period end, the build
    takes the best source (SEC, then `history.csv`, then Yahoo), then the first field in the
    config order. It keeps every filing date (version) of that source.
-3. **Derived items:** a derived item (`ebitda`, `total_debt`, `total_liabilities`) is
+3. **Derived items:** a derived item (`ebitda`, `total_debt`, `total_liabilities`, the lease
+   liabilities, `lease_cost`) is
    computed wherever all its parts exist; a part marked `?` is optional and counts as 0
    (`liabilities_and_equity - equity_total - temporary_equity?`). It is as good as its
    worst part and never replaces a value from a better source: `history.csv`'s SEC EBITDA is
-   not overridden by Yahoo's operating income + D&A. With `derive_mode = "replace"` (EBITDA,
-   total debt) it replaces a reported value of the same rank; with `"fallback"` (total
-   liabilities, EPS from continuing operations) the company's own figure always wins and the
+   not overridden by Yahoo's operating income + D&A. With `derive_mode = "replace"` (EBITDA)
+   it replaces a reported value of the same rank; with `"fallback"` (total debt and its two
+   parts, total liabilities, EPS from continuing operations) the company's own figure always wins and the
    derived one only fills a gap, or the period until the reported figure is first filed.
    Items with `helper = true` (the parts of the liabilities formula) are used inside the
    build only: they are not stored in `core_item` or `core_fundamental`, nor counted by the

@@ -17,7 +17,7 @@ import pandas as pd
 from sqlalchemy.engine import Connection
 
 from ..db import frame, insert_df
-from ..db.build import ITEMS_CONFIG, load_items
+from ..db.build import ITEMS_CONFIG, load_companies, load_items
 from ..db.raw import finish_fetch, store_changed
 from .common import NoData, Outcome, RateLimited, read_payload, sha256, start_fetch
 
@@ -53,10 +53,18 @@ def get(http: httpx.Client, url: str) -> httpx.Response:
 
 
 def mapped_tags(items_config=ITEMS_CONFIG) -> set[tuple[str, str]]:
-    """(taxonomy, tag) pairs that config/db_items.toml maps to an item."""
+    """(taxonomy, tag) pairs that config/db_items.toml maps to an item, and those a company's
+    [[custom_tag]] names (config/companies.toml)."""
     _, tags = load_items(items_config)
     sec = tags[~tags["taxonomy"].isin(["history", "yahoo"])]
-    return set(zip(sec["taxonomy"], sec["tag"], strict=True))
+    # and the standard tags one company alone uses for an item ([[custom_tag]] "us-gaap:...")
+    own = {
+        tuple(t.split(":", 1))
+        for r in load_companies().get("custom_tag", [])
+        for t in r["tags"]
+        if ":" in t
+    }
+    return set(zip(sec["taxonomy"], sec["tag"], strict=True)) | own
 
 
 # ---------------------------------------------------------------- tickers

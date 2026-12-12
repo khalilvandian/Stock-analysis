@@ -26,9 +26,13 @@ item = "revenue"
 label = "Revenue"
 kind = "flow"
 unit = "USD"
+# SalesRevenueGoodsNet and RealEstateRevenueNet: the totals Coca-Cola, Johnson & Johnson,
+# Pfizer and Realty Income filed before the 2018 revenue standard (#52); last, so a company
+# selling goods and services is never read from its goods line alone while any total exists.
 sec = ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax",
        "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet",
-       "RegulatedAndUnregulatedOperatingRevenue", "RevenuesNetOfInterestExpense"]
+       "RegulatedAndUnregulatedOperatingRevenue", "RevenuesNetOfInterestExpense",
+       "SalesRevenueGoodsNet", "RealEstateRevenueNet"]
 history = ["revenue"]
 history_scale = 1e9
 yahoo = ["Total Revenue", "Operating Revenue"]
@@ -113,7 +117,8 @@ label = "Depreciation and amortization"
 kind = "flow"
 unit = "USD"
 sec = ["DepreciationDepletionAndAmortization", "DepreciationAndAmortization",
-       "DepreciationAmortizationAndAccretionNet", "Depreciation"]
+       "DepreciationAmortizationAndAccretionNet", "Depreciation",
+       "DepreciationNonproduction"]  # T. Rowe Price's quarters
 yahoo = ["Reconciled Depreciation", "Depreciation And Amortization",
          "Depreciation Amortization Depletion"]
 
@@ -152,9 +157,14 @@ label = "Short-term debt"
 kind = "instant"
 unit = "USD"
 sec = ["DebtCurrent"]
+# Most companies show no total of the debt due within a year, only its lines: the current
+# part of long-term debt, commercial paper, other short-term borrowings (#50: Apple, Microsoft,
+# Walmart and 14 more of the 20 reference companies; total debt only from 2023 before).
+derive = "long_term_debt_current? + commercial_paper? + short_term_borrowings?"
+derive_mode = "fallback"
 history = ["short_term_debt"]
 history_scale = 1e9
-yahoo = ["Current Debt", "Current Debt And Capital Lease Obligation"]
+yahoo = ["Current Debt"]
 
 [[items]]
 item = "long_term_debt"
@@ -162,19 +172,29 @@ label = "Long-term debt"
 kind = "instant"
 unit = "USD"
 sec = ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations"]
+# Without a non-current line: all long-term debt less the part due within a year (Boston
+# Properties, PulteGroup report only the total).
+derive = "long_term_debt_all - long_term_debt_current?"
+derive_mode = "fallback"
 history = ["long_term_debt"]
 history_scale = 1e9
-yahoo = ["Long Term Debt", "Long Term Debt And Capital Lease Obligation"]
+yahoo = ["Long Term Debt"]
 
 [[items]]
 item = "total_debt"
 label = "Total debt"
 kind = "instant"
 unit = "USD"
-derive = "short_term_debt + long_term_debt"
+# The debt due within a year may be nothing (Meta, ServiceNow, FactSet have no current debt
+# line): only long-term debt is needed (#50). A company whose current debt is under a tag of
+# its own gets a [[custom_tag]] (config/companies.toml), checked in its balance sheets.
+derive = "long_term_debt + short_term_debt?"
+derive_mode = "fallback"     # a company's own total ([[custom_tag]]) wins
 history = ["total_debt"]
 history_scale = 1e9
-yahoo = ["Total Debt"]
+# Debt only, without lease liabilities (#50): Yahoo's "Total Debt" and its "... And Capital
+# Lease Obligation" lines include the leases (Amazon, 2025-09: $50.7bn of debt and $84.7bn of
+# leases), so they aren't read; the leases are items of their own (#51).
 
 [[items]]
 item = "total_assets"
@@ -203,7 +223,9 @@ item = "equity"
 label = "Shareholders' equity"
 kind = "instant"
 unit = "USD"
-sec = ["StockholdersEquity"]
+# Equity including minority interests where a company reports no other total (Visa; Johnson &
+# Johnson and Procter & Gamble before 2022; Stryker, TE Connectivity, Edison: #49, #52).
+sec = ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"]
 yahoo = ["Stockholders Equity"]
 
 [[items]]
@@ -211,8 +233,93 @@ item = "shares_outstanding"
 label = "Shares outstanding"
 kind = "instant"
 unit = "shares"
-sec = ["dei:EntityCommonStockSharesOutstanding", "WeightedAverageNumberOfDilutedSharesOutstanding"]
+# The cover page's count, else the balance sheet's: a company with several share classes gives
+# the cover count per class only, the balance sheet's total covers them all (Alphabet's A, B
+# and C shares before 2022, #52).
+sec = ["dei:EntityCommonStockSharesOutstanding", "CommonStockSharesOutstanding",
+       "WeightedAverageNumberOfDilutedSharesOutstanding"]
 yahoo = ["Ordinary Shares Number", "Share Issued"]
+
+# Enterprise value and its EBITDA (#51), as data providers define them (S&P Capital IQ, shown by
+# Koyfin): enterprise value = market value + total debt + lease liabilities + minority interests
+# + preferred stock - cash - short-term investments; it is divided by EBITDA + lease costs +
+# income from equity stakes, so that what the value counts (leases, the stakes it doesn't
+# subtract) is also in the earnings. Lease liabilities and costs are on the balance sheet and in
+# the notes since 2019 (ASC 842); before, neither side has them.
+
+[[items]]
+item = "operating_lease_liability"
+label = "Operating lease liabilities"
+kind = "instant"
+unit = "USD"
+sec = ["OperatingLeaseLiability"]
+derive = "operating_lease_liability_current? + operating_lease_liability_noncurrent?"
+derive_mode = "fallback"
+
+[[items]]
+item = "finance_lease_liability"
+label = "Finance lease liabilities"
+kind = "instant"
+unit = "USD"
+sec = ["FinanceLeaseLiability", "CapitalLeaseObligations"]
+derive = "finance_lease_liability_current? + finance_lease_liability_noncurrent?"
+derive_mode = "fallback"
+
+[[items]]
+item = "short_term_investments"
+label = "Short-term investments"
+kind = "instant"
+unit = "USD"
+sec = ["ShortTermInvestments", "MarketableSecuritiesCurrent",
+       "AvailableForSaleSecuritiesDebtSecuritiesCurrent", "AvailableForSaleSecuritiesCurrent"]
+yahoo = ["Other Short Term Investments"]
+
+[[items]]
+item = "long_term_marketable_securities"
+label = "Long-term marketable securities"
+kind = "instant"
+unit = "USD"
+# Marketable debt securities due after a year (Apple's $80bn): counted with cash in enterprise
+# value, as data providers do. Stakes in other companies (long-term investments) are not.
+sec = ["MarketableSecuritiesNoncurrent", "AvailableForSaleSecuritiesDebtSecuritiesNoncurrent",
+       "AvailableForSaleSecuritiesNoncurrent"]  # the last: Apple until 2018
+
+[[items]]
+item = "minority_interest"
+label = "Minority interests"
+kind = "instant"
+unit = "USD"
+sec = ["MinorityInterest"]
+yahoo = ["Minority Interest"]
+
+[[items]]
+item = "preferred_stock"
+label = "Preferred stock"
+kind = "instant"
+unit = "USD"
+# JPMorgan's balance-sheet line includes its paid-in capital; Alphabet's 2026 issue is convertible.
+sec = ["PreferredStockValue", "PreferredStockValueOutstanding",
+       "PreferredStockIncludingAdditionalPaidInCapitalNetOfDiscount",
+       "ConvertiblePreferredStockNonredeemableOrRedeemableIssuerOptionValue"]
+yahoo = ["Preferred Stock"]
+
+[[items]]
+item = "lease_cost"
+label = "Operating lease costs"
+kind = "flow"
+unit = "USD"
+# Operating, variable and short-term lease costs less sublease income: the total lease cost
+# without the finance leases' depreciation and interest (already outside EBITDA). Most
+# companies give it only for the fiscal year, in the 10-K's lease note.
+derive = "operating_lease_cost + variable_lease_cost? + short_term_lease_cost? - sublease_income?"
+
+[[items]]
+item = "equity_income"
+label = "Income from equity-method investments"
+kind = "flow"
+unit = "USD"
+sec = ["IncomeLossFromEquityMethodInvestments"]
+yahoo = ["Earnings From Equity Interest Net Of Tax", "Earnings From Equity Interest"]
 
 # ---- helpers: parts of a derivation, not stored in core
 
@@ -292,3 +399,99 @@ unit = "USD"
 helper = true
 sec = ["PaymentsForCapitalImprovements"]
 sec_scale = -1
+
+[[items]]
+item = "long_term_debt_current"
+label = "Long-term debt due within a year"
+kind = "instant"
+unit = "USD"
+helper = true
+sec = ["LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent"]
+
+[[items]]
+item = "commercial_paper"
+label = "Commercial paper"
+kind = "instant"
+unit = "USD"
+helper = true
+sec = ["CommercialPaper"]
+
+[[items]]
+item = "short_term_borrowings"
+label = "Other short-term borrowings"
+kind = "instant"
+unit = "USD"
+helper = true
+sec = ["ShortTermBorrowings", "OtherShortTermBorrowings", "ShortTermBankLoansAndNotesPayable"]
+
+[[items]]
+item = "long_term_debt_all"
+label = "Long-term debt including the current part"
+kind = "instant"
+unit = "USD"
+helper = true
+sec = ["LongTermDebt"]
+
+[[items]]
+item = "operating_lease_liability_current"
+label = "Operating lease liabilities, current"
+kind = "instant"
+unit = "USD"
+helper = true
+sec = ["OperatingLeaseLiabilityCurrent"]
+
+[[items]]
+item = "operating_lease_liability_noncurrent"
+label = "Operating lease liabilities, non-current"
+kind = "instant"
+unit = "USD"
+helper = true
+sec = ["OperatingLeaseLiabilityNoncurrent"]
+
+[[items]]
+item = "finance_lease_liability_current"
+label = "Finance lease liabilities, current"
+kind = "instant"
+unit = "USD"
+helper = true
+sec = ["FinanceLeaseLiabilityCurrent", "CapitalLeaseObligationsCurrent"]
+
+[[items]]
+item = "finance_lease_liability_noncurrent"
+label = "Finance lease liabilities, non-current"
+kind = "instant"
+unit = "USD"
+helper = true
+sec = ["FinanceLeaseLiabilityNoncurrent", "CapitalLeaseObligationsNoncurrent"]
+
+[[items]]
+item = "operating_lease_cost"
+label = "Operating lease cost"
+kind = "flow"
+unit = "USD"
+helper = true
+sec = ["OperatingLeaseCost"]
+
+[[items]]
+item = "variable_lease_cost"
+label = "Variable lease cost"
+kind = "flow"
+unit = "USD"
+helper = true
+sec = ["VariableLeaseCost"]
+
+[[items]]
+item = "short_term_lease_cost"
+label = "Short-term lease cost"
+kind = "flow"
+unit = "USD"
+helper = true
+sec = ["ShortTermLeaseCost"]
+
+[[items]]
+item = "sublease_income"
+label = "Sublease income"
+kind = "flow"
+unit = "USD"
+helper = true
+sec = ["SubleaseIncome"]

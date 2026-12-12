@@ -14,7 +14,7 @@ Vector status: **core** = proposed for the first vector, **candidate** = worth c
 |---|---|---|---|
 | [Share price](#price) | close | none | context |
 | [Market value](#market-cap) | price x shares outstanding | none | context |
-| [Enterprise value](#enterprise-value) | market_cap + net_debt | none | context |
+| [Enterprise value](#enterprise-value) | market_cap + total_debt + operating_lease_liability + finance_lease_liability + minority_interest + preferred_stock - cash - short_term_investments - long_term_marketable_securities | none | context |
 
 **Balance sheet (absolute)** (6)
 
@@ -128,10 +128,10 @@ Vector status: **core** = proposed for the first vector, **candidate** = worth c
 | [Own P/E, 10-year median](#pe-median-10y) | median(avg price_y / adjusted eps_y, last 10 years) | none | context |
 | [P/E against own 10-year median](#pe-vs-own-median) | pe_adj / pe_median_10y - 1 | lower | core |
 | [P/E against industry median](#pe-rel) | pe_ttm / median(pe_ttm, same industry) - 1 | lower | derived |
-| [EV / EBITDA](#ev-to-ebitda) | enterprise_value / ebitda | lower | candidate |
+| [EV / EBITDA](#ev-to-ebitda) | enterprise_value / (ebitda + lease_cost + equity_income) | lower | candidate |
 | [EV / EBITDA against industry median](#ev-rel) | ev_to_ebitda / median(ev_to_ebitda, same industry) - 1 | lower | derived |
 | [Price / sales](#price-to-sales) | market_cap / revenue | lower | candidate |
-| [Price / book](#price-to-book) | market_cap / book_equity | lower | candidate |
+| [Price / book](#price-to-book) | market_cap / (equity - preferred_stock) | lower | candidate |
 | [Free cash flow yield](#fcf-yield) | free_cf / market_cap | higher | core |
 | [Dividend yield](#dividend-yield) | dividends per share / price | none | candidate |
 | [Weighted cost of capital (WACC)](#wacc) | E/(D+E) x (5.18% + (0.67 x beta + 0.33) x 5%) + D/(D+E) x (5.18% + spread) x (1 - 21%); spread 1.3% / 2% / 3% for net debt / EBITDA < 3 / < 5 / higher | none | derived |
@@ -187,13 +187,13 @@ What the stock market values all the shares at.
 <a id="enterprise-value"></a>
 #### Enterprise value (`enterprise_value`)
 
-Price of the whole business: the shares plus the debt, less the cash.
+Price of the whole business: the shares plus everything owed to lenders and other owners (debt, leases, minority interests, preferred stock), less the cash and marketable securities (short and long term). Stakes in other companies are kept, as data providers measure it (#51).
 
-- **Formula:** market_cap + net_debt
+- **Formula:** market_cap + total_debt + operating_lease_liability + finance_lease_liability + minority_interest + preferred_stock - cash - short_term_investments - long_term_marketable_securities
 - **Unit:** $bn; **better:** none; **period:** now
-- **Source:** tradingview: `enterprise_value_fq`
-- **Used in:** EV / EBITDA; DCF (equity = enterprise value - net debt)
-- **Example (BSX, 2026-10-26):** $78.1bn = 66.06 + 12.085
+- **Source:** sector: `enterprise_value`; tradingview: `enterprise_value_fq`
+- **Used in:** EV / EBITDA
+- **Example (BSX, 2026-11-17):** $74.6bn = 62.371 + 11.953 + 0.536 + 0.123 + 0.243 - 0.609
 - **Vector:** context
 
 ### Balance sheet (absolute)
@@ -1068,13 +1068,13 @@ Trailing P/E against the median of its industry in the peer group.
 <a id="ev-to-ebitda"></a>
 #### EV / EBITDA (`ev_to_ebitda`)
 
-Price of the whole business against its operating earnings; unaffected by how it is financed.
+Price of the whole business against its operating earnings; unaffected by how it is financed. The EBITDA adds the lease costs and the income from stakes in other companies, which the enterprise value also counts (#51).
 
-- **Formula:** enterprise_value / ebitda
+- **Formula:** enterprise_value / (ebitda + lease_cost + equity_income)
 - **Unit:** x; **better:** lower; **period:** now
 - **Source:** sector: `ev_to_ebitda`; tradingview: `enterprise_value_ebitda_ttm`
 - **Used in:** peer screen; cheap score
-- **Example (BSX, 2026-10-26):** 13.86x = 78.14 / 5.637
+- **Example (BSX, 2026-11-17):** 13.10x = 74.617 / (5.580 + 0.117)
 - **Vector:** candidate
 
 <a id="ev-rel"></a>
@@ -1104,13 +1104,13 @@ Market value against revenue.
 <a id="price-to-book"></a>
 #### Price / book (`price_to_book`)
 
-Market value against book equity.
+Market value against the common shareholders' book equity: equity less preferred stock (#52).
 
-- **Formula:** market_cap / book_equity
+- **Formula:** market_cap / (equity - preferred_stock)
 - **Unit:** x; **better:** lower; **period:** now
 - **Source:** sector: `price_to_book`; tradingview: `price_book_fq`; yahoo: `priceToBook`
 - **Used in:** Lynch category: asset play (< 1)
-- **Example (BSX, 2026-10-26):** 2.65x = 66.06 / 24.93
+- **Example (BSX, 2026-11-17):** 2.43x = 62.371 / 25.63
 - **Vector:** candidate
 
 <a id="fcf-yield"></a>

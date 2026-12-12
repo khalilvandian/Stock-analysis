@@ -189,6 +189,48 @@ def test_pe_on_eps_from_continuing_operations():
     assert explore.pe_eps({"eps_continuing": None, "eps_diluted": 2.0}) == 2.0
 
 
+def test_enterprise_value_and_its_ebitda_as_data_providers_define_them():
+    """#51: + leases, minority interests, preferred stock; - cash and marketable securities
+    (short and long term); the EBITDA adds lease costs and equity-method income. A part not
+    reported counts as 0; without total debt there is no value. #52: book value is equity
+    less preferred stock (JPMorgan's $26bn, a tenth of its equity in 2016)."""
+    g = {"total_debt": 40.0, "cash": 10.0, "short_term_investments": 5.0,
+         "long_term_marketable_securities": 20.0, "operating_lease_liability": 8.0,
+         "finance_lease_liability": 2.0, "minority_interest": 3.0, "preferred_stock": 7.0,
+         "ebitda": 50.0, "lease_cost": 4.0, "equity_income": 6.0, "equity": 107.0}  # fmt: skip
+    assert explore.enterprise_value(g, 200.0) == 200 + 40 + 8 + 2 + 3 + 7 - 10 - 5 - 20
+    assert explore.enterprise_value({"cash": 10.0}, 200.0) is None
+    assert explore.enterprise_value({"total_debt": 0.0}, 200.0) == 200.0
+    assert explore.ebitda_for_ev(g) == 60.0
+    assert explore.ebitda_for_ev({"lease_cost": 4.0}) is None
+    assert explore.common_equity(g) == 100.0 and explore.common_equity({}) is None
+
+
+def test_monthly_ev_leaves_out_a_part_not_reported_for_over_a_year():
+    """A lease liability last reported in 2023 is not carried into 2025 (PART_MAX_AGE)."""
+    monthly = [["2025-03-01", 10.0, "2025-03-31"]]
+    rows = [ttm_row("shares_outstanding", "2024-12-31", "2025-02-15", 10.0),
+            ttm_row("ebitda", "2024-12-31", "2025-02-15", 10.0),
+            ttm_row("total_debt", "2024-12-31", "2025-02-15", 20.0),
+            ttm_row("cash", "2024-12-31", "2025-02-15", 10.0),
+            ttm_row("operating_lease_liability", "2023-09-30", "2023-11-01", 50.0),
+            ttm_row("preferred_stock", "2024-12-31", "2025-02-15", 5.0),
+            ttm_row("equity", "2024-12-31", "2025-02-15", 25.0)]  # fmt: skip
+    m = explore.monthly_ratios(monthly, rows)
+    assert m["ev_ebitda"] == [11.5]  # (100 + 20 + 5 - 10) / 10, the old leases left out
+    assert m["pb"] == [5.0]  # 100 / (25 - 5)
+
+
+def test_enterprise_value_parts_match_the_stock_rows():
+    """explore.py (standard library only) keeps its own copy of the lists stocks.py uses."""
+    from stock_analysis import stocks
+
+    assert explore.EV_ADD == stocks.EV_ADD
+    assert explore.EV_SUBTRACT == stocks.EV_SUBTRACT
+    assert explore.EBITDA_ADD == stocks.EBITDA_ADD
+    assert explore.PART_MAX_AGE == stocks.PART_MAX_AGE
+
+
 def test_monthly_ratios_start_at_the_first_month_with_a_value():
     monthly = [["2016-01-01", 10.0, "2016-01-29"], ["2016-02-01", 11.0, "2016-02-29"]]
     m = explore.monthly_ratios(monthly, [ttm_row("eps_diluted", "2015-12-31", "2016-02-10", 1.0)])

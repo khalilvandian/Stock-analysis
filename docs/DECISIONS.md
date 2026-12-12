@@ -432,3 +432,33 @@ include it unchanged, and a push that edits it republishes the site.
 - **Supersedes:** the watcher design of 2026-11-18 (above), where the jobs kept their own
   schedules and Airflow only checked them.
 
+
+## 2026-12-12
+
+### Enterprise value, EV / EBITDA and price / book are measured as data providers measure them (issues #22, #50, #51, #52)
+
+- **Who:** Claude, under Babak's "go ahead with the whole issue"; the bar is issue #22's
+  (each ratio's monthly history within 10% of a data provider's in at least 90% of months,
+  median difference 5% or less; the provider's series are used to check only).
+- **Decision:**
+  1. **Total debt** is every debt line of the balance sheet, leases not included. Where a
+     company's lines don't map to the standard tags, `[[custom_tag]]` lists them, checked
+     against its balance sheets since 2016; `[[no_debt]]` marks companies without
+     borrowings. Yahoo's Total Debt is not used (it includes leases).
+  2. **Enterprise value** = market value + total debt + operating and finance lease
+     liabilities + minority interests + preferred stock - cash - short-term investments -
+     long-term marketable securities. Stakes in other companies stay in.
+  3. **EV / EBITDA** divides it by EBITDA + lease costs + income from equity-method stakes,
+     so both sides count the same things. Plain EBITDA (margins, net debt / EBITDA) is
+     unchanged.
+  4. **Price / book** is on equity less preferred stock.
+  5. One definition, in `stocks.py` (peer tables, screens) and `analysis/explore.py` (the
+     site, standard library only, so it keeps a copy; a test checks they match).
+- **Why:** these are the definitions behind the providers' figures (checked part by part:
+  their enterprise value is these parts to the dollar for Apple). Before, our EV / EBITDA met
+  the bar for none of 18 companies, because debt and EV left out leases and preferred stock.
+- **Open (Babak):** the providers' EBITDA is before one-off charges (impairments,
+  restructuring, fines, legal settlements), chosen by their analysts case by case: Coca-Cola
+  2024 $15.4bn against $11.1bn reported. Ours is as reported, so EV / EBITDA still misses
+  the bar where one-offs are large, and has no history where a company reports no operating
+  income line (Exxon, Chevron, J&J, Pfizer, Realty Income before Yahoo's last four years).

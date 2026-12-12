@@ -19,8 +19,21 @@
 #
 # [[custom_tag]]: an item a company reports only under its own tags (not in SEC's company
 # facts), summed per filing and period; read from SEC's Financial Statement Data Sets or full
-# filings (raw_sec_xbrl_fact). Each one checked in the company's cash-flow statements: the
-# lines listed are its whole capex and nothing else.
+# filings (raw_sec_xbrl_fact). A tag written with its taxonomy ("us-gaap:NotesPayable") is a
+# standard one that this company alone uses for the item, read from its company facts. Each one
+# checked in the company's statements: the lines listed are the whole item and nothing else
+# (capex: the cash-flow statement; total debt: every debt line of the balance sheet, leases
+# not included, in each 10-K and 10-Q since 2016, issues/50). `filed_from` / `filed_until`
+# limit a rule to the filings made in that window, for a company that changed which tag is the
+# balance-sheet line while the other stayed in its notes. `first = true`: the company's tags are
+# tried before the item's standard tags (a standard tag it also files measures something less).
+#
+# [[no_debt]]: the company had no borrowings at all (until `until`, if given): its balance
+# sheets show no debt line, so no source reports a debt item, and total debt is 0 at each of
+# its balance-sheet dates. Checked in every 10-K and 10-Q since 2016 (issues/50).
+#
+# [[skip_item]]: the item's standard tags measure something else at this company, so none of
+# its values for the item are used.
 #
 # [[formed]]: the company did not exist in its current form before `date`; its earlier history
 # belongs to a different business, so the years before are not expected (coverage status
@@ -133,10 +146,19 @@ factor = 1500
 [[custom_tag]]
 symbol = "BF.B"
 item = "revenue"
+first = true
 tags = ["NetSalesExcludingExciseTaxes"]
 note = """Net sales after excise taxes, as every later year: fiscal 2016 ($3,089m) is reported
 so in the 10-Ks for 2017 and 2018. The 2016 10-K's "Net sales" (SalesRevenueGoodsNet, $4,011m)
 includes the $922m of excise taxes, so it is not used."""
+
+[[custom_tag]]
+symbol = "STZ"
+item = "revenue"
+first = true
+tags = ["SalesRevenueNetOfExciseTaxes"]
+note = """Net sales after excise taxes ($6,548m in fiscal 2016), as every later year. Its "Sales"
+(SalesRevenueGoodsNet, $7,224m) include the excise taxes, so they are not used (#52)."""
 
 [[custom_tag]]
 symbol = "D"
@@ -149,3 +171,137 @@ symbol = "DTE"
 item = "capex"
 tags = ["PlantAndEquipmentExpendituresUtility", "PlantAndEquipmentExpendituresNonUtility"]
 note = "Plant and equipment expenditures, utility and non-utility: $4.40bn + $0.07bn in 2024"
+
+[[custom_tag]]
+symbol = "GOOGL"
+item = "d_and_a"
+tags = ["DepreciationandImpairmentonDispositionofPropertyandEquipment",
+        "DepreciationAndImpairmentOnDispositionOfPropertyAndEquipment",
+        "AmortizationandImpairmentofIntangibleAssets", "AmortizationAndImpairmentOfIntangibleAssets"]
+note = """Depreciation and impairment of property and equipment + amortization and impairment of
+intangible assets: the cash-flow statement's two D&A lines until 2021 (each name written two
+ways over the years, one per filing), $6,077m + $417m in the first half of 2020 (#52)."""
+
+[[custom_tag]]
+symbol = "MSFT"
+item = "d_and_a"
+first = true
+tags = ["DepreciationAmortizationAndOther"]
+note = """Depreciation, amortization, and other: the cash-flow statement's line, in every 10-Q and
+10-K ($10,261m in fiscal 2018). The standard tag Microsoft also files, Depreciation ($7.7bn), is
+the property note's depreciation alone, without the amortization of intangibles (#51)."""
+
+[[custom_tag]]
+symbol = "NVDA"
+item = "capex"
+tags = ["PurchasesOfPropertyAndEquipmentAndIntangibleAssets"]
+note = """Purchases of property and equipment and intangible assets, the 10-K's only capex line
+for fiscal 2017-2021 ($593m in fiscal 2018); the 10-Qs use the standard tags (#52)."""
+
+# ---- total debt: every debt line of the balance sheet (#50)
+
+[[custom_tag]]
+symbol = "KO"
+item = "total_debt"
+tags = ["LoansAndNotesPayable", "us-gaap:NotesAndLoansPayableCurrent",
+        "us-gaap:NotesAndLoansPayable", "us-gaap:ShortTermBorrowings",
+        "us-gaap:LongTermDebtCurrent", "us-gaap:LongTermDebtNoncurrent",
+        "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent",
+        "us-gaap:LongTermDebtAndCapitalLeaseObligations"]
+note = """Loans and notes payable (commercial paper and bank loans, under a tag of Coca-Cola's own
+until 2018: $13.9bn of its $48.0bn of debt in June 2016), current maturities and long-term
+debt."""
+
+[[custom_tag]]
+symbol = "O"
+item = "total_debt"
+tags = ["us-gaap:LoansPayable", "us-gaap:OtherNotesPayable", "NotesPayableNetOfUnamortizedDiscount",
+        "NotesPayableNet", "us-gaap:NotesPayable", "us-gaap:SecuredDebt", "us-gaap:LineOfCredit",
+        "LineOfCreditAndCommercialPaper", "RevolvingCreditFacilityAndCommercialPaper"]
+note = """Term loans, mortgages payable, notes payable, and the credit line with commercial paper
+(one line from 2020, so the commercial paper is not counted again): $30.7bn in June 2026."""
+
+[[custom_tag]]
+symbol = "PHM"
+item = "total_debt"
+filed_until = "2018-01-01"
+tags = ["us-gaap:SeniorNotes", "us-gaap:LoansPayable", "us-gaap:LineOfCredit",
+        "us-gaap:LineOfCreditFacilityFairValueOfAmountOutstanding"]
+note = """Senior notes, the term loan, the revolving credit facility and the financial-services
+(mortgage) credit line, in the filings up to the 2017 10-Q for September. NotesPayable is then
+a small other item ($20-36m), not on the balance sheet."""
+
+[[custom_tag]]
+symbol = "PHM"
+item = "total_debt"
+filed_from = "2018-01-01"
+tags = ["us-gaap:NotesPayable", "us-gaap:LineOfCredit",
+        "us-gaap:LineOfCreditFacilityFairValueOfAmountOutstanding", "FinancialServicesDebt"]
+note = """From the 2017 10-K: notes payable (SeniorNotes is now only the note's figure for the
+same notes, $2,987m against $3,006m in June 2018, so it is not added), the revolving credit
+facility and the financial-services credit lines: $3,270m in June 2018."""
+
+[[custom_tag]]
+symbol = "BXP"
+item = "total_debt"
+tags = ["us-gaap:SecuredDebt", "us-gaap:SeniorNotes", "us-gaap:LineOfCredit",
+        "us-gaap:SubordinatedDebt", "Outsidemembersnotespayable", "us-gaap:OtherNotesPayable",
+        "us-gaap:OtherBorrowings", "us-gaap:CommercialPaper", "us-gaap:ConvertibleDebt"]
+note = """Mortgage notes, unsecured senior notes, the credit line, mezzanine and outside members'
+notes, the term loan, commercial paper and the exchangeable notes: $15.6bn in June 2026."""
+
+[[custom_tag]]
+symbol = "EG"
+item = "total_debt"
+tags = ["us-gaap:SeniorNotes", "us-gaap:SubordinatedDebt", "us-gaap:NotesPayable",
+        "us-gaap:LineOfCredit", "us-gaap:AdvancesFromFederalHomeLoanBanks"]
+note = """Senior notes, long-term subordinated notes (NotesPayable in the filings up to March 2019,
+SubordinatedDebt after: never both), credit-line and FHLB borrowings. In the 2021 10-Qs the
+senior notes are given per note only ($397m + $980m), so those quarters lack them."""
+
+[[custom_tag]]
+symbol = "CVX"
+item = "total_debt"
+filed_until = "2019-02-01"
+tags = ["us-gaap:ShortTermBorrowings", "us-gaap:LongTermDebtNoncurrent",
+        "us-gaap:CapitalLeaseObligationsNoncurrent"]
+note = """Short-term debt, long-term debt and capital lease obligations, the balance sheet's lines
+up to the 2018 10-Q for September. Its DebtCurrent ($13.0bn in 2019) is the debt note's figure
+before $9.75bn is reclassified to long-term, so the short-term line is used instead."""
+
+[[custom_tag]]
+symbol = "CVX"
+item = "total_debt"
+filed_from = "2019-02-01"
+tags = ["us-gaap:ShortTermBorrowings",
+        "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities"]
+note = """From the 2018 10-K: short-term debt and long-term debt (finance leases included):
+$3,282m + $23,691m in December 2019."""
+
+[[custom_tag]]
+symbol = "NOW"
+item = "total_debt"
+tags = ["us-gaap:ConvertibleLongTermNotesPayable", "us-gaap:ConvertibleNotesPayableCurrent",
+        "us-gaap:LongTermDebtNoncurrent", "us-gaap:LongTermDebtCurrent"]
+note = """Convertible senior notes until 2020, then the senior notes, which ServiceNow files under
+the convertible tag again from December 2021 ($1.49bn)."""
+
+[[no_debt]]
+symbol = "META"
+until = "2022-07-01"
+note = "No borrowings before its first bonds (August 2022); capital leases only until 2016."
+
+[[no_debt]]
+symbol = "ALGN"
+note = "No debt line in any balance sheet since 2016."
+
+[[no_debt]]
+symbol = "TROW"
+note = """No debt line in any balance sheet since 2016. Data providers show about $100m of debt
+from 2022 to 2026, which is not a borrowing in its statements (less than 0.5% of its value)."""
+
+[[skip_item]]
+symbol = "EIX"
+item = "long_term_marketable_securities"
+note = """Its long-term marketable securities are the nuclear decommissioning trusts ($4.7bn):
+kept to pay for closing the plants, so not cash against its debt (#51)."""

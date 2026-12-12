@@ -39,6 +39,7 @@ UNITS = {"$bn", "$", "x", "fraction", "pp", "score", "count", "bool", "category"
 # Metrics that are plain arithmetic on other metrics, for tables that lack the column
 DERIVED = {
     "net_debt": lambda v: v["total_debt"] - v["cash"],
+    # a table without the parts (#51): debt less cash only
     "enterprise_value": lambda v: v["market_cap"] + v["net_debt"],
     "net_margin": lambda v: v["net_income"] / v["revenue"].where(v["revenue"] > 0),
     "fcf_yield": lambda v: v["free_cf"] / v["market_cap"],

@@ -516,11 +516,17 @@ def custom_facts(conn: Connection, tags: pd.DataFrame) -> pd.DataFrame:
     """A company's own tags for an item ([[custom_tag]] in config/companies.toml), from the
     full filings (raw_sec_xbrl_fact): Dominion reports capex only as "plant construction and
     other property additions", DTE in two lines (utility, non-utility), summed per filing and
-    period. Tried after the standard tags (priority 200), with the item's SEC scale."""
+    period. A tag with a taxonomy ("us-gaap:NotesPayable") is a standard one that this company
+    alone uses for the item, read from its company facts (raw_sec_fact): PulteGroup's debt is
+    its notes payable and its financial-services credit line. A rule with filed_from /
+    filed_until applies to the filings made in that window only. Tried after the standard tags
+    (priority 200), or before them with first = true (Microsoft's D&A: its cash-flow line, where
+    the standard tag it also files is depreciation alone), with the item's SEC scale."""
     rules = load_companies().get("custom_tag", [])
     if not rules:
         return pd.DataFrame()
-    concepts = sorted({f"custom:{t}" for r in rules for t in r["tags"]})
+    own = [t for r in rules for t in r["tags"] if ":" not in t]
+    concepts = sorted({f"custom:{t}" for t in own})
     x = frame(
         conn,
         "SELECT DISTINCT ON (c.symbol, f.concept, f.unit, f.period_start, f.period_end, f.accn) "
@@ -536,23 +542,57 @@ def custom_facts(conn: Connection, tags: pd.DataFrame) -> pd.DataFrame:
         "f.fetch_id DESC",
         with_scope({"concepts": concepts, "units": list(SEC_UNITS), "first": SEC_FIRST_PERIOD}),
     )
+    standard = sorted({t for r in rules for t in r["tags"] if ":" in t})
+    if standard:
+        y = frame(
+            conn,
+            "SELECT DISTINCT ON (c.symbol, f.taxonomy, f.tag, f.unit, f.period_start, "
+            "f.period_end, f.accn) f.raw_id, f.fetch_id, c.symbol, "
+            "f.taxonomy || ':' || f.tag AS concept, f.unit, "
+            "to_char(f.period_start, 'YYYY-MM-DD') AS period_start, "
+            "to_char(f.period_end, 'YYYY-MM-DD') AS period_end, f.value, f.form, "
+            "to_char(f.filed, 'YYYY-MM-DD') AS filed, "
+            "('x' || substr(md5(f.accn), 1, 16))::bit(64)::bigint AS accn "
+            "FROM raw_sec_fact f JOIN core_company c ON c.cik = f.cik "
+            "WHERE c.symbol = ANY(:symbols) AND f.taxonomy || ':' || f.tag = ANY(:concepts) "
+            f"AND f.unit = ANY(:units) AND f.form = ANY(:forms) "
+            f"AND f.period_end >= :first{scoped('c.symbol')} "
+            "ORDER BY c.symbol, f.taxonomy, f.tag, f.unit, f.period_start, f.period_end, f.accn, "
+            "f.fetch_id DESC",
+            with_scope({"symbols": sorted({r["symbol"] for r in rules}), "concepts": standard,
+                        "units": list(SEC_UNITS), "forms": list(SEC_FORMS),
+                        "first": SEC_FIRST_PERIOD}),
+        )  # fmt: skip
+        x = pd.concat([d for d in (x, y) if not d.empty], ignore_index=True) if len(y) else x
     if x.empty:
         return pd.DataFrame()
     out = []
     for r in rules:
-        mine = x[
-            (x["symbol"] == r["symbol"]) & x["concept"].isin([f"custom:{t}" for t in r["tags"]])
-        ]
+        names = [t if ":" in t else f"custom:{t}" for t in r["tags"]]
+        window = (x["filed"] >= r.get("filed_from", "")) & (x["filed"] < r.get("filed_until", "9"))
+        mine = x[(x["symbol"] == r["symbol"]) & x["concept"].isin(names) & window]
         if mine.empty:
             continue
-        keys = ["symbol", "unit", "period_start", "period_end", "accn", "form", "filed"]
+        # One filing's lines are summed by month: the data sets give a 52/53-week company's
+        # balance date as the month end (Coca-Cola's 2016-06-30), its company facts the real
+        # day (2016-07-01), which is the one kept.
+        mine = mine.assign(
+            end_month=to_month_end(mine["period_end"]),
+            start_month=mine["period_start"].where(mine["period_start"].isna(), "x"),
+        )
+        has_start = mine["period_start"].notna()
+        mine.loc[has_start, "start_month"] = to_month_end(mine.loc[has_start, "period_start"])
+        keys = ["symbol", "unit", "accn", "start_month", "end_month"]
         g = mine.groupby(keys, dropna=False).agg(
-            value=("value", "sum"), raw_id=("raw_id", "first"), fetch_id=("fetch_id", "max")
-        ).reset_index()  # fmt: skip
+            value=("value", "sum"), raw_id=("raw_id", "first"), fetch_id=("fetch_id", "max"),
+            period_start=("period_start", "max"), period_end=("period_end", "max"),
+            form=("form", "first"), filed=("filed", "max"),
+        ).reset_index().drop(columns=["start_month", "end_month"])  # fmt: skip
         sec_scale = tags.loc[(tags["item"] == r["item"]) & (tags["taxonomy"] == "us-gaap"), "scale"]
         out.append(g.assign(
-            item=r["item"], taxonomy="custom", tag=" + ".join(f"custom:{t}" for t in r["tags"]),
-            priority=200, scale=float(sec_scale.iloc[0]) if len(sec_scale) else 1.0,
+            item=r["item"], taxonomy="custom", tag=" + ".join(names),
+            priority=0 if r.get("first") else 200,
+            scale=float(sec_scale.iloc[0]) if len(sec_scale) else 1.0,
             raw_table="raw_sec_xbrl_fact",
         ))  # fmt: skip
     return pd.concat(out, ignore_index=True) if out else pd.DataFrame()
@@ -721,13 +761,48 @@ def candidates(
     c["value"] = c["value"] * c["scale"]
     c["rank"] = c["source"].str.split(":").str[0].map(SOURCE_RANK)
     c["kind"] = c["item"].map(kind)
-    c = add_periods(c)
+    c = skip_items(no_debt(add_periods(c)))
     c["method"] = c["method"].fillna("reported") if "method" in c else "reported"
     cols = [*KEY, "kind", "filed", "filed_estimated", "fiscal_year", "fiscal_period", "value"]
     cols += ["source", "tag", "raw_table", "raw_id", "rank", "priority", "fetch_id", "method"]
     if "split_basis" not in c:
         c["split_basis"] = np.nan
     return c[[*cols, "split_basis"]]
+
+
+def no_debt(c: pd.DataFrame) -> pd.DataFrame:
+    """[[no_debt]] in config/companies.toml: periods in which a company had no borrowings at
+    all, so its balance sheet shows no debt line and no source reports a debt item (Meta before
+    its first bonds, Align, T. Rowe Price). Total debt is 0 at every balance-sheet date of that
+    span (each date where the company's SEC filings give total assets), dated and sourced as
+    that balance sheet. Checked by hand in the 10-Ks, so it is never guessed for a company."""
+    rules = load_companies().get("no_debt", [])
+    if not rules or c.empty:
+        return c
+    rows = []
+    for r in rules:
+        bs = c[(c["symbol"] == r["symbol"]) & (c["item"] == "total_assets")
+               & (c["source"] == "sec") & (c["period_type"] == "I")]  # fmt: skip
+        if r.get("until"):
+            bs = bs[bs["period_end"] < str(r["until"])]
+        if not bs.empty:
+            tag = "none (no debt; config/companies.toml)"
+            zero = {"item": "total_debt", "value": 0.0, "priority": 999, "method": "derived"}
+            rows.append(bs.assign(**zero, tag=tag))
+    return pd.concat([c, *rows], ignore_index=True) if rows else c
+
+
+def skip_items(c: pd.DataFrame) -> pd.DataFrame:
+    """[[skip_item]] in config/companies.toml: an item whose standard tags measure something
+    else at this company, so none of its values are used (Edison's long-term marketable
+    securities are its nuclear decommissioning trusts, money it cannot use)."""
+    rules = load_companies().get("skip_item", [])
+    if not rules or c.empty:
+        return c
+    drop = pd.Series(False, index=c.index)
+    for r in rules:
+        drop |= (c["symbol"] == r["symbol"]) & (c["item"] == r["item"])
+    return c[~drop]
 
 
 def month_index(dates: pd.Series) -> pd.Series:

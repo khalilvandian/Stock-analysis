@@ -42,6 +42,14 @@ FLOWS = ["revenue", "operating_income", "ebitda", "d_and_a", "net_income", "eps_
 INSTANTS = ["cash", "short_term_debt", "long_term_debt", "total_debt", "total_assets",
             "total_liabilities", "equity", "shares_outstanding"]  # fmt: skip
 PER_SHARE = {"eps_diluted"}
+# Enterprise value and the EBITDA it is divided by (#51), as data providers measure them: the
+# same lists as analysis/explore.py (standard library only, so it keeps its own copy;
+# tests/test_stocks.py checks they match). A part the company doesn't report counts as 0.
+EV_ADD = ["operating_lease_liability", "finance_lease_liability", "minority_interest",
+          "preferred_stock"]  # fmt: skip
+EV_SUBTRACT = ["cash", "short_term_investments", "long_term_marketable_securities"]
+EBITDA_ADD = ["lease_cost", "equity_income"]
+PART_MAX_AGE = 460  # days: a part last reported longer before the balance sheet is left out
 NOT_MONEY = {"shares_outstanding"}
 
 # --- queries ------------------------------------------------------------------------------
@@ -207,6 +215,11 @@ def ttm(data, symbols: Iterable[str], fx_by_symbol: dict[str, float] | None = No
         return pd.DataFrame()
     t["value"] = t["value"].astype(float)
     t = to_usd(t, fx_by_symbol or {})
+    # An enterprise-value part a company stopped reporting is not carried forward for years.
+    end = pd.to_datetime(t["period_end"])
+    latest = end.groupby(t["symbol"]).transform("max")
+    parts = t["item"].isin(EV_ADD + EV_SUBTRACT[1:] + EBITDA_ADD)
+    t = t[~(parts & (latest - end > pd.Timedelta(days=PART_MAX_AGE)))]
     wide = t.pivot_table(index="symbol", columns="item", values="value", aggfunc="last")
     wide["period_end"] = t.groupby("symbol")["period_end"].max()
     return wide
@@ -429,6 +442,8 @@ def stock_row(
     short_debt, long_debt = tt("short_term_debt") / bn, tt("long_term_debt") / bn
     cash = tt("cash") / bn
     equity = tt("equity") / bn
+    # Book value is the common shareholders' part: equity less preferred stock (#52).
+    book = equity - np.nan_to_num(tt("preferred_stock")) / bn
     if not np.isfinite(total_known) and (np.isfinite(short_debt) or np.isfinite(long_debt)):
         total_known = np.nansum([short_debt, long_debt])
     if not np.isfinite(short_debt) and np.isfinite(long_debt) and np.isfinite(total_known):
@@ -442,6 +457,18 @@ def stock_row(
     liquid = cash
     cash0 = 0.0 if not np.isfinite(cash) else cash
     net_debt = debt - cash0
+    # Enterprise value (#51): + leases, minority interests, preferred stock; - marketable
+    # securities. Without total debt there is none.
+    ev = (
+        mcap
+        + debt
+        + sum(np.nan_to_num(tt(i)) for i in EV_ADD) / bn
+        - cash0
+        - sum(np.nan_to_num(tt(i)) for i in EV_SUBTRACT[1:]) / bn
+        if np.isfinite(total_known)
+        else np.nan
+    )
+    ebitda_ev = ebitda + sum(np.nan_to_num(tt(i)) for i in EBITDA_ADD) / bn
 
     rec = years.tail(GROWTH_YEARS) if not years.empty else years
 
@@ -528,9 +555,10 @@ def stock_row(
         "eps_fwd": eps_fwd,
         "pe_ttm": price / eps_ttm if eps_ttm > 0 else np.nan,
         "pe_fwd": price / eps_fwd if eps_fwd > 0 else np.nan,
-        "ev_to_ebitda": _div(mcap + net_debt, ebitda),
+        "enterprise_value": ev,
+        "ev_to_ebitda": _div(ev, ebitda_ev) if ebitda_ev > 0 else np.nan,
         "price_to_sales": _div(mcap, revenue),
-        "price_to_book": _div(mcap, equity) if equity > 0 else np.nan,
+        "price_to_book": _div(mcap, book) if book > 0 else np.nan,
         "dividend_yield": _div(dividends, price),
         "vs_52w_high": _div(price, high52) - 1 if np.isfinite(high52) else np.nan,
         "analyst_upside": _div(target, price) - 1 if np.isfinite(target) else np.nan,

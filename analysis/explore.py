@@ -45,6 +45,8 @@ FLOWS = [
     "interest_expense",
     "operating_cf",
     "capex",
+    "lease_cost",
+    "equity_income",
 ]
 INSTANTS = [
     "cash",
@@ -55,7 +57,24 @@ INSTANTS = [
     "total_liabilities",
     "equity",
     "shares_outstanding",
+    "operating_lease_liability",
+    "finance_lease_liability",
+    "short_term_investments",
+    "long_term_marketable_securities",
+    "minority_interest",
+    "preferred_stock",
 ]
+# Enterprise value and the EBITDA it is divided by (#51), as data providers define them (S&P
+# Capital IQ, shown by Koyfin; docs/DECISIONS.md): the value counts leases, minority interests
+# and preferred stock, takes off cash and marketable securities (short and long term) and keeps
+# the stakes in other companies; the EBITDA gets the lease costs
+# and the income from those stakes, so both sides cover the same things.
+EV_ADD = ["operating_lease_liability", "finance_lease_liability", "minority_interest",
+          "preferred_stock"]  # fmt: skip
+EV_SUBTRACT = ["cash", "short_term_investments", "long_term_marketable_securities"]
+EBITDA_ADD = ["lease_cost", "equity_income"]
+EV_PARTS = EV_ADD + EV_SUBTRACT[1:] + EBITDA_ADD
+PART_MAX_AGE = 460  # days: a part older than its latest 10-K's year (+ filing) is not used
 FIRST_YEAR = 2014  # SEC company facts start about here
 QUARTERS_KEPT = 40
 WEEKLY_YEARS = 11
@@ -124,7 +143,10 @@ FROM core_fundamental_ttm t
 JOIN core_company c ON c.company_id = t.company_id
 WHERE c.symbol IN ({{symbols}}) AND t.filed >= DATE '{FIRST_YEAR}-01-01'
   AND t.item IN ('revenue', 'eps_diluted', 'eps_continuing', 'operating_cf', 'capex', 'ebitda',
-                 'equity', 'cash', 'total_debt', 'shares_outstanding')
+                 'equity', 'cash', 'total_debt', 'shares_outstanding',
+                 'operating_lease_liability', 'finance_lease_liability', 'short_term_investments',
+                 'long_term_marketable_securities',
+                 'minority_interest', 'preferred_stock', 'lease_cost', 'equity_income')
 ORDER BY c.symbol, t.item, t.filed, t.period_end"""
 
 Q_DAILY = f"""
@@ -341,6 +363,11 @@ def add(*xs) -> float | None:
     return None if any(x is None for x in xs) else sum(xs)
 
 
+def days_between(a: str, b: str) -> int:
+    """Days from ISO date a to ISO date b."""
+    return (dt.date.fromisoformat(b[:10]) - dt.date.fromisoformat(a[:10])).days
+
+
 def iso(v) -> str | None:
     return None if v is None else str(v)[:10]
 
@@ -441,6 +468,33 @@ def quarterly(rows: list[dict]) -> dict:
     }
 
 
+def enterprise_value(g: dict, cap: float | None) -> float | None:
+    """Market value + total debt + lease liabilities + minority interests + preferred stock -
+    cash - short-term investments (#51). A part the company doesn't report counts as 0; without
+    total debt there is no value."""
+    if cap is None or g.get("total_debt") is None:
+        return None
+    return (cap + g["total_debt"] + sum(g.get(i) or 0 for i in EV_ADD)
+            - sum(g.get(i) or 0 for i in EV_SUBTRACT))  # fmt: skip
+
+
+def common_equity(g: dict) -> float | None:
+    """Book value for P/B and book value per share: shareholders' equity less preferred stock,
+    the common shareholders' part (as data providers measure it, #52: JPMorgan's $26bn of
+    preferred stock was a tenth of its equity in 2016)."""
+    if g.get("equity") is None:
+        return None
+    return g["equity"] - (g.get("preferred_stock") or 0)
+
+
+def ebitda_for_ev(g: dict) -> float | None:
+    """The EBITDA enterprise value is divided by (#51): EBITDA + lease costs + income from
+    equity stakes. Plain EBITDA (net debt / EBITDA, margins) is unchanged."""
+    if g.get("ebitda") is None:
+        return None
+    return g["ebitda"] + sum(g.get(i) or 0 for i in EBITDA_ADD)
+
+
 def pe_eps(g: dict) -> float | None:
     """The EPS a P/E is measured on: from continuing operations, without the businesses a
     company sold or spun off (as data providers measure it, #49), else diluted EPS (the same
@@ -471,8 +525,8 @@ def annual_ratios(a: dict, weekly: list[list]) -> dict:
         out["net_debt"].append(r6(net_debt))
         out["pe"].append(r6(pos_div(price, pe_eps(g))))
         out["ps"].append(r6(pos_div(cap, g["revenue"])))
-        out["pb"].append(r6(pos_div(cap, g["equity"])))
-        out["ev_ebitda"].append(r6(pos_div(add(cap, net_debt), g["ebitda"])))
+        out["pb"].append(r6(pos_div(cap, common_equity(g))))
+        out["ev_ebitda"].append(r6(pos_div(enterprise_value(g, cap), ebitda_for_ev(g))))
         out["fcf_yield"].append(r6(div(fcf, cap)))
         out["operating_margin"].append(r6(div(g["operating_income"], g["revenue"])))
         out["ebitda_margin"].append(r6(div(g["ebitda"], g["revenue"])))
@@ -485,7 +539,7 @@ def annual_ratios(a: dict, weekly: list[list]) -> dict:
         out["net_debt_to_ebitda"].append(r6(div(net_debt, g["ebitda"])))
         out["interest_cover"].append(r6(pos_div(g["ebitda"], g["interest_expense"])))
         out["fcf_per_share"].append(r6(div(fcf, g["shares_outstanding"])))
-        out["book_per_share"].append(r6(div(g["equity"], g["shares_outstanding"])))
+        out["book_per_share"].append(r6(div(common_equity(g), g["shares_outstanding"])))
     return dict(out)
 
 
@@ -537,12 +591,11 @@ def ratio_history(a: dict, monthly: list[list]) -> dict:
         price = average_price(monthly, a["period_end"][k])
         shares = g["shares_outstanding"]
         cap = price * shares if price is not None and shares is not None else None
-        net_debt = add(g["total_debt"], -(g["cash"] or 0)) if g["total_debt"] is not None else None
         series["avg_price"].append(r6(price))
         series["pe"].append(r6(pos_div(price, pe_eps(g))))
         series["ps"].append(r6(pos_div(cap, g["revenue"])))
-        series["pb"].append(r6(pos_div(cap, g["equity"])))
-        series["ev_ebitda"].append(r6(pos_div(add(cap, net_debt), g["ebitda"])))
+        series["pb"].append(r6(pos_div(cap, common_equity(g))))
+        series["ev_ebitda"].append(r6(pos_div(enterprise_value(g, cap), ebitda_for_ev(g))))
         series["fcf_yield"].append(r6(div(add(g["operating_cf"], g["capex"]), cap)))
     return {
         "years": a["years"],
@@ -564,6 +617,7 @@ MONTHLY_ITEMS = [
     "cash",
     "total_debt",
     "shares_outstanding",
+    *EV_PARTS,
 ]
 # The charted multiples: P/E (GAAP diluted EPS), price / book, price / sales, price / free
 # cash flow (operating cash flow + capex) and EV / EBITDA, each on the trailing twelve months.
@@ -603,17 +657,17 @@ def monthly_ratios(monthly: list[list], ttm_rows: list[dict]) -> dict:
                     best[item] = (end, filed, value)
                 pos[item] += 1
             g[item] = best[item][2] if best[item] else None
+            if item in EV_PARTS and best[item] and days_between(best[item][0], day) > PART_MAX_AGE:
+                g[item] = None  # a part no longer reported is not carried on
         shares = g["shares_outstanding"]
         cap = close * shares if close is not None and shares is not None else None
         out["month"].append(month[:7])
         out["close"].append(r6(close))
         out["pe"].append(r6(pos_div(close, pe_eps(g))))
-        out["pb"].append(r6(pos_div(cap, g["equity"])))
+        out["pb"].append(r6(pos_div(cap, common_equity(g))))
         out["ps"].append(r6(pos_div(cap, g["revenue"])))
         out["pfcf"].append(r6(pos_div(cap, add(g["operating_cf"], g["capex"]))))
-        # enterprise value = market value + total debt - cash
-        net_debt = add(g["total_debt"], -(g["cash"] or 0)) if g["total_debt"] is not None else None
-        out["ev_ebitda"].append(r6(pos_div(add(cap, net_debt), g["ebitda"])))
+        out["ev_ebitda"].append(r6(pos_div(enterprise_value(g, cap), ebitda_for_ev(g))))
     # start at the first month with any multiple
     keys = MONTHLY_KEYS
     first = next(
@@ -835,17 +889,25 @@ def snapshot(ttm_rows: list[dict], price: float | None) -> dict:
     the latest quarter end, the market value at the latest close."""
     s: dict = {i: None for i in FLOWS + INSTANTS}
     ends = []
+    part_end = {}
     for r in ttm_rows:
         if r["item"] in s:
             s[r["item"]] = f(r["value"])
-            ends.append(iso(r["period_end"]))
+            if r["item"] in EV_PARTS:
+                part_end[r["item"]] = iso(r["period_end"])
+            else:
+                ends.append(iso(r["period_end"]))
+    for item, end in part_end.items():  # a part no longer reported is not carried on
+        if ends and days_between(end, max(ends)) > PART_MAX_AGE:
+            s[item] = None
     s["price"] = f(price)
     shares = s["shares_outstanding"]
     s["market_cap"] = price * shares if price and shares else None
     s["free_cf"] = add(s["operating_cf"], s["capex"])
     s["net_debt"] = add(s["total_debt"], -(s["cash"] or 0)) if s["total_debt"] is not None else None
-    s["enterprise_value"] = add(s["market_cap"], s["net_debt"])
-    s["book_per_share"] = div(s["equity"], shares)
+    s["enterprise_value"] = enterprise_value(s, s["market_cap"])
+    s["ebitda_for_ev"] = ebitda_for_ev(s)
+    s["book_per_share"] = div(common_equity(s), shares)
     s["period_end"] = max(ends) if ends else None
     return s
 
@@ -855,8 +917,8 @@ def ratios(s: dict) -> dict:
     return {
         "pe": pos_div(s["price"], pe_eps(s)),
         "ps": pos_div(cap, s["revenue"]),
-        "pb": pos_div(cap, s["equity"]),
-        "ev_ebitda": pos_div(ev, s["ebitda"]),
+        "pb": pos_div(cap, common_equity(s)),
+        "ev_ebitda": pos_div(ev, s["ebitda_for_ev"]),
         "ev_revenue": pos_div(ev, s["revenue"]),
         "pfcf": pos_div(cap, s["free_cf"]),
         "fcf_yield": div(s["free_cf"], cap),
