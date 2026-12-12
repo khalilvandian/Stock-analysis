@@ -17,12 +17,14 @@ What it sets up, in resource group stock-rg:
   6. the VM's identity: Container Apps Jobs Operator on stock-ingest and stock-quotes only,
      and Storage Blob Data Contributor on the logs
   7. Airflow on the VM (deploy/airflow/compose.vm.yaml): the metadata schema, then the
-     scheduler, DAG processor, triggerer and execution API; the two DAGs unpaused
+     scheduler, DAG processor, triggerer and execution API; the three DAGs unpaused
 
 Needs: az login (with MFA when Azure asks: az login --claims-challenge ...), the OpenSSH client,
 and .env with STOCK_SERVER_DB_PASSWORD, STOCK_WRITER_DB_PASSWORD, AIRFLOW__API_AUTH__JWT_SECRET,
 AZURE_SUBSCRIPTION_ID, BREVO_API_KEY, WATCHLIST_EMAIL_FROM, PIPELINE_ALERT_TO and
-GITHUB_DISPATCH_TOKEN (fine-grained, this repository, Actions: write).
+GITHUB_DISPATCH_TOKEN (fine-grained, this repository, Actions: write), CLAUDE_ROUTINE_URL and
+CLAUDE_ROUTINE_TOKEN (the routine Airflow starts for Claude's analysis, issue #60). The right
+to start the report job stock-report is given by deploy\report-job.ps1.
 
 The free hours apply to the B2ats v2 size with a 64 GB P6 disk: Azure's "Free account virtual
 machine" page creates the same VM. To use one made there, name it with -Vm; the script then
@@ -91,6 +93,9 @@ $jwt = Read-DotEnv "AIRFLOW__API_AUTH__JWT_SECRET"
 $subscription = Read-DotEnv "AZURE_SUBSCRIPTION_ID"
 $dispatch = Read-DotEnv "GITHUB_DISPATCH_TOKEN" -Optional
 if (-not $dispatch) { Write-Warning "No GITHUB_DISPATCH_TOKEN in .env: the nightly site rebuild will fail until it is added" }
+$routineUrl = Read-DotEnv "CLAUDE_ROUTINE_URL" -Optional
+$routineToken = Read-DotEnv "CLAUDE_ROUTINE_TOKEN" -Optional
+if (-not ($routineUrl -and $routineToken)) { Write-Warning "No CLAUDE_ROUTINE_URL or CLAUDE_ROUTINE_TOKEN in .env: Claude's analysis can't be started until they are added" }
 $homeIp = (Invoke-RestMethod -Uri "https://api.ipify.org").Trim()
 $dbHost = "$Server.postgres.database.azure.com"
 $metadataUrl = "postgresql+psycopg2://airflow:$([uri]::EscapeDataString($airflowPw))@${dbHost}:5432/airflow?sslmode=require"
@@ -203,6 +208,7 @@ $settings = @(
     "PIPELINE_ALERT_TO=$(Read-DotEnv 'PIPELINE_ALERT_TO')"
 ) + $logs
 if ($dispatch) { $settings += "GITHUB_DISPATCH_TOKEN=$dispatch" }
+if ($routineUrl -and $routineToken) { $settings += @("CLAUDE_ROUTINE_URL=$routineUrl", "CLAUDE_ROUTINE_TOKEN=$routineToken") }
 if ($uiUrl) { $settings += "AIRFLOW__API__BASE_URL=$uiUrl" }
 $envFile = Join-Path $env:TEMP "airflow-vm.env"
 Set-Content -Path $envFile -Value ($settings -join "`n") -Encoding ascii -NoNewline
@@ -214,9 +220,10 @@ $ssh = @("-o", "StrictHostKeyChecking=accept-new")
 Remove-Item $envFile -Force
 & ssh @ssh $target ("cd /opt/airflow && chmod 600 .env && docker compose -f compose.vm.yaml pull -q && " +
     "docker compose -f compose.vm.yaml run --rm init && docker compose -f compose.vm.yaml up -d && " +
-    # Wait until the DAG processor has read both DAGs: an unpause before that does nothing.
-    "for i in `$(seq 1 30); do n=`$(docker compose -f compose.vm.yaml exec -T scheduler airflow dags list 2>/dev/null | grep -c 'stock_'); [ `"`$n`" -ge 2 ] && break; sleep 10; done && " +
+    # Wait until the DAG processor has read the DAGs: an unpause before that does nothing.
+    "for i in `$(seq 1 30); do n=`$(docker compose -f compose.vm.yaml exec -T scheduler airflow dags list 2>/dev/null | grep -c 'stock_'); [ `"`$n`" -ge 3 ] && break; sleep 10; done && " +
     "docker compose -f compose.vm.yaml exec -T scheduler airflow dags unpause stock_nightly && " +
-    "docker compose -f compose.vm.yaml exec -T scheduler airflow dags unpause stock_quotes")
+    "docker compose -f compose.vm.yaml exec -T scheduler airflow dags unpause stock_quotes && " +
+    "docker compose -f compose.vm.yaml exec -T scheduler airflow dags unpause stock_analysis")
 if ($LASTEXITCODE -ne 0) { throw "starting Airflow on the VM failed: ssh $target, then docker compose logs" }
 Write-Host "Done. UI: $uiUrl  VM: ssh $target (cd /opt/airflow; docker compose -f compose.vm.yaml ps)"

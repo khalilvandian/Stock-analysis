@@ -1,9 +1,9 @@
 # The metrics dictionary: every fundamental metric the project has used so far, defined
 # once, so that a chosen set can become each stock's vector (issue #8, "Quantification").
 #
-# Read by src/stock_analysis/metrics.py, which lists the metrics, picks a set and builds the
+# Read by claude/tools/metrics.py, which lists the metrics, picks a set and builds the
 # vector for any stock. docs/METRICS.md is the readable version, built from
-# this file with `uv run python -m stock_analysis.metrics doc`.
+# this file with `uv run python -m claude metrics doc`.
 #
 # Each [[metric]]:
 #   id          name used in the vector
@@ -18,9 +18,9 @@
 #   definition  what it measures, in words
 #   formula     how it is calculated from other metrics or statement lines
 #   sources     where it lives: `sector` = column of stock_analysis.stocks.rows() (the
-#               database's rows, as analysis/peer_screen.py and the watch list use them);
+#               database's rows, as the peer screen and the watch list use them);
 #               `stage1` = column of the screener's Stage 1 (stock_analysis/screener/stage1.py, TradingView);
-#               `watchlist` = key from analysis/watchlist.py key_numbers(); `stage2` =
+#               `watchlist` = key from stock_analysis.nightly.key_numbers(); `stage2` =
 #               column of the screener's Stage 2 top; `tradingview`, `yahoo` and `sec` name the
 #               raw field, statement line or XBRL tag. A source can be {column, scale} when
 #               the column's unit differs (TradingView gives percentages as 15.5, not 0.155).
@@ -219,7 +219,7 @@ sources = { sector = "ebitda", stage1 = "ebitda_usd_bn", tradingview = "ebitda_t
 used_in = ["absolute values", "net debt / EBITDA", "interest cover", "EV / EBITDA"]
 example = { symbol = "BSX", value = 5.637, as_of = "2026-09-30", working = "Yahoo; TradingView 5.991" }
 vector = "context"
-notes = "Yahoo and TradingView differ by how they treat one-offs (BSX: 5.64 vs 5.99)."
+notes = "Yahoo and TradingView differ by how they treat one-offs (BSX: 5.64 vs 5.99). For Netflix, Yahoo and TradingView add back content amortization ($17bn TTM), which Netflix pays in operating cash flow: $36.5bn instead of about $15.9bn (report 15). The SEC history uses ordinary D&A only."
 
 [[metric]]
 id = "net_income"
@@ -306,7 +306,7 @@ sources = { watchlist = "eps_adj_ttm", yahoo = "earnings_dates: Reported EPS" }
 used_in = ["watch list: own-history P/E and entry price", "screener Stage 2 (top stocks)"]
 example = { symbol = "BSX", value = 3.21, as_of = "2026-09-30", working = "sum of the last 4 reported quarters" }
 vector = "core"
-notes = "Company-defined, so not identical across companies. One-offs Yahoo still includes are fixed by hand in config/watchlist.toml (NFLX)."
+notes = "Company-defined, so not identical across companies. One-offs Yahoo still includes can be corrected per quarter in user_eps_override."
 
 [[metric]]
 id = "eps_fwd"
@@ -1245,7 +1245,7 @@ sources = { watchlist = "entry_price" }
 used_in = ["watch list"]
 example = { symbol = "BSX", value = 41.73, as_of = "2026-10-27", working = "13 x 3.21" }
 vector = "derived"
-notes = "Depends on a chosen target, so it belongs to the decision, not the vector."
+notes = "Depends on a chosen target, so it belongs to the decision, not the vector. Blank for a stock without a target (target_pe is optional since 2026-11-12)."
 
 [[metric]]
 id = "price_vs_cheap"

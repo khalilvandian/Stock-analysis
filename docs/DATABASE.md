@@ -1,6 +1,6 @@
 # Database
 
-Status: **schema version 15** (migrations `001` to `015`; `011` and `012` are left to issue #30), 2026-11-19. **PostgreSQL 16**,
+Status: **schema version 16** (migrations `001` to `016`; `016` is the application, issue #60), 2026-12-12. **PostgreSQL 16**,
 locally in Docker (`compose.yaml`) and on the server: **Azure Database for PostgreSQL**
 (`stock-db-bk`, Italy North, Azure for Students). SQLite was dropped on 2026-11-16 (see
 `docs/DECISIONS.md`). It holds what the ingest job fetches from TradingView, SEC, Yahoo and
@@ -15,7 +15,8 @@ and the files under `data/` are gone. The first roadmap was
 The design follows how the project analyses a company:
 - the absolute values first, for every fiscal year and as of any day
 - the prices for technical analysis
-- the screener's results, valuations, and the watch list with its evening runs
+- the screener's results, valuations, the watch list and its changes, Claude's analyses and
+  the report runs
 - a clear record of where every number came from
 
 Only what those need is stored.
@@ -104,7 +105,7 @@ There is **no API for now**: scripts and Claude connect **straight to the databa
 | User | Rights | Used by | Password |
 |---|---|---|---|
 | `stock_admin` (Azure) / `stock` (local) | Owner: migrations, `create-roles` | Your PC only | `STOCK_SERVER_DB_PASSWORD` / `STOCK_DB_PASSWORD` |
-| `stock_writer` | Read, add and change data, rebuild core. Can't change the schema or `schema_version`, can't delete or change raw data (append only, except `raw_fetch` row counts) | The ingest, `build`, the evening run's results, Claude when it writes | `STOCK_WRITER_DB_PASSWORD` |
+| `stock_writer` | Read, add and change data, rebuild core. Can't change the schema or `schema_version`, can't delete or change raw data (append only, except `raw_fetch` row counts) | The ingest, `build`, the report job, the application's operations, Claude working with Babak | `STOCK_WRITER_DB_PASSWORD` |
 | `stock_reader` | Read only | Analyses, viewers, Claude when it reads | `STOCK_READER_DB_PASSWORD` |
 
 `python -m stock_analysis.db create-roles --target server` (as the owner) creates both users or
@@ -239,7 +240,7 @@ exits 1 on any FAIL, and with `--strict` on any WARN too.
 | rows per table | a core, user or out table that should have rows is empty | `raw_sec_*` or `out_valuation` is empty |
 | newest price, S&P 500 snapshot, screener run | none | older than `max_age_days` (7) |
 | S&P 500 members with prices and with fundamentals | none | below `min_coverage` (95%) |
-| watch list | none | a stock has no evening run, or no prices in core |
+| watch list | none | a stock has no report run, or no prices in core |
 | each of `sample_symbols` (NEE, DUK, SO) | not a company, no prices, or no fiscal year with revenue | the latest day lacks revenue, debt or cash |
 | prices are positive; filed on or after the period end | any row breaks the rule | none |
 | quality issues | any of severity `error` | none |
@@ -271,8 +272,8 @@ Today, on `local` and `server`: 28 pass, 6 warn, 0 fail. The warnings are:
 |---|---|---|---|
 | `raw_*` | What each source returned: the payload itself as it came (`raw_payload`), and its parsed rows, one table per source | The ingest job (`ingest/*.py`; `raw_project_history` was loaded once from the retired `history.csv`) | Append only. A row is stored when it is **new or its values changed** since the last version of the same key, and nothing is ever edited. Each row points to its `raw_fetch`. Parsing can be redone from the kept payloads, so a parsing rule is never a reason to ask a source again |
 | `core_*` | One cleaned, standard version: companies, index membership, daily prices, fundamentals with every filed version, trailing twelve months, quality issues | `build.py`, from raw, `config/db_items.toml` and `config/companies.toml` (predecessor CIKs) only | Rewritten on every build. `core_company` is updated in place so `company_id` stays the same |
-| `user_*` | What people decide: the watch list (stocks, peers, target P/E, equity stakes, EPS corrections) | The evening run mirrors `config/watchlist.toml`, the master copy (`stock_analysis.watchlist.sync`); the ingest reads the stocks and peers from here | Keyed by symbol. A changed TOML replaces the mirror, and an unchanged one changes nothing |
-| `out_*` | Results of the analyses: screener runs, valuations, the watch list's and the market report's evening runs, Claude's notes | The analyses (`screener.py`, `watchlist.py`, `market.py`) through `Data` | Keyed by **symbol and date**, so an analysis can write without a build |
+| `user_*` | What people decide: the watch list (stocks, peers, target P/E, equity stakes, EPS corrections), its changes, and who gets the report email | The application's operations only ([`APPLICATION.md`](APPLICATION.md)), which check and log every change; the ingest and the nightly analyses read the stocks and peers from here | Keyed by symbol (the email list by address). Every change is a row of `user_watchlist_change` and can be undone |
+| `out_*` | Results: the nightly numbers, screener runs, valuations, Claude's analyses and guide, the report runs | The nightly analyses, the application (Claude's analyses), the report job | Keyed by **symbol and date**, so an analysis can write without a build |
 | `v_*` | Views for analysis | none | `v_annual`, `v_daily`, `v_watchlist`, `v_fundamental_latest` |
 
 ## UML class diagram
@@ -554,6 +555,57 @@ classDiagram
     market_cap, net_debt, free_cf_ttm
   }
 
+  class out_analysis_run {
+    <<table>>
+    TEXT run_key PK
+    DATE trading_day
+    TEXT subjects_json
+    TIMESTAMP opened_at
+    TIMESTAMP fired_at
+    TEXT session_url
+    TIMESTAMP submitted_at
+    TEXT submit_note
+    TIMESTAMP rendered_at
+    TEXT report_json
+    TIMESTAMP emailed_at
+  }
+  class out_analysis {
+    <<table>>
+    TEXT run_key PK FK
+    TEXT subject PK
+    DATE reviewed
+    TEXT sections_json
+    TEXT corrections_json
+    TIMESTAMP saved_at
+    TEXT saved_by
+  }
+  class out_report_email {
+    <<table>>
+    TEXT run_key PK FK
+    TEXT email PK
+    TIMESTAMP marked_at
+    TEXT message_id
+  }
+  class user_report_recipient {
+    <<table>>
+    TEXT email PK
+    TEXT name
+    BOOLEAN active
+    TIMESTAMP changed_at
+    TEXT changed_by
+    TEXT reason
+  }
+  class user_watchlist_change {
+    <<table>>
+    BIGINT change_id PK
+    TIMESTAMP at
+    TEXT by
+    TEXT action
+    TEXT symbol
+    TEXT reason
+    TEXT before_json
+    TEXT after_json
+  }
   raw_fetch "1" --> "*" raw_tv_constituent : fetch_id
   raw_fetch "1" --> "*" raw_sec_ticker : fetch_id
   raw_fetch "1" --> "*" raw_yahoo_price : fetch_id
@@ -571,6 +623,9 @@ classDiagram
   out_screener_run "1" --> "*" out_screener_result : run_id
   user_watchlist "1" --> "*" user_watchlist_peer : symbol
   user_watchlist "1" --> "*" user_eps_override : symbol
+  out_analysis_run "1" --> "*" out_analysis : run_key
+  out_analysis_run "1" --> "*" out_report_email : run_key
+  user_watchlist_change ..> user_watchlist : before and after
   v_watchlist ..> user_watchlist : reads
   v_watchlist ..> out_watchlist_run : latest run
   raw_tv_constituent ..> core_company : builds
@@ -625,7 +680,7 @@ the top per sector; the columns without a field of their own in `detail_json`).
 
 | Table | One row per | Notes |
 |---|---|---|
-| `out_stock_numbers` | Watch-list stock and day (the newest price used) | What the nightly analyses (`stock_analysis.nightly`) computed for the evening run: the stock's row, yearly history, prices, adjusted EPS by quarter, peers' rows and next report (`payload_json`), and `stock_key`, the watch-list settings used. The evening run reads it while `computed_at` is after the last build and `stock_key` matches the config, else computes the stock on the spot |
+| `out_stock_numbers` | Watch-list stock and day (the newest price used) | What the nightly analyses (`stock_analysis.nightly`) computed for Claude's analysis and the reports: the stock's row, yearly history, prices, adjusted EPS by quarter, peers' rows and next report (`payload_json`), and `stock_key`, the watch-list settings used. `check_nightly` passes only when every stock has numbers computed after the last build with its current settings |
 | `out_market_numbers` | Day (the newest price used) | The market report's numbers: the instruments' moves, the sector ETFs', breadth, the screener's top per sector |
 
 ### Raw
@@ -661,9 +716,9 @@ the top per sector; the columns without a field of their own in `detail_json`).
 
 | Table | One row per | Notes |
 |---|---|---|
-| `out_screener_run` | Screener run (date and universe) | Today only the latest run exists as files. Every evening run will add one |
+| `out_screener_run` | Screener run (date and universe) | One a night, from the nightly analyses |
 | `out_screener_result` | Symbol in Stage 1 or Stage 2 of a run | The fields the site and email show (sector, category, status, rank, close, cheap price). Every other column goes in `detail_json` |
-| `out_watchlist_run` | Watch list stock and evening run | Price, adjusted EPS (12 months), P/E, 10-year median P/E, target P/E, entry price, distance to entry, the verdict. `run_at` is UTC; the dated lists show it in Rome time |
+| `out_watchlist_run` | Watch list stock and report run | Price, adjusted EPS (12 months), P/E, 10-year median P/E, target P/E, entry price, distance to entry, the verdict, the PDF's path. `run_at` is UTC; the dated lists show it in Rome time. Written by the report job's `render` (and, before issue #60, by the evening session) |
 | `out_valuation` | Symbol, date and method | Fair value per share, the price, and the inputs (WACC, cash flow) in `detail_json` |
 
 ### Ops (the ingest job's own state, migration `005`)
@@ -677,7 +732,7 @@ the top per sector; the columns without a field of their own in `detail_json`).
 
 | Table | One row per | Notes |
 |---|---|---|
-| `ops_pipeline_run` | Run of the Airflow DAG `stock_nightly` | Airflow's run id, the trading day, started, ready and finished times, status `running`, `ready`, `ok` or `failed`. `ready` is the marker the evening session reads ([`ORCHESTRATION.md`](ORCHESTRATION.md)) |
+| `ops_pipeline_run` | Run of the Airflow DAG `stock_nightly` | Airflow's run id, the trading day, started, ready and finished times, status `running`, `ready`, `ok` or `failed`. `ready`: the night's data is checked ([`ORCHESTRATION.md`](ORCHESTRATION.md)) |
 | `ops_pipeline_step` | Step of a run | `ok`, `waiting` or `failed`, when, and a JSON detail of what the check found |
 
 `out_coverage_snapshot` (one row per day: companies, covered, cells required and present,
@@ -695,13 +750,27 @@ reason (docs/COVERAGE.md).
 | `user_watchlist_peer` | Stock and peer | The sector peers for the ratios and screens, in order |
 | `user_eps_override` | Stock and report date | One-off corrections to a quarter's adjusted EPS, with the reason |
 
+### The application (migration `016`, issue #60)
+
+| Table | One row per | Notes |
+|---|---|---|
+| `out_analysis_run` | Analysis run (Airflow's run key) | The trading day and the subjects (`market`, symbols, `summaries`), opened by Airflow; when Claude was started and its session's address; when and with what note Claude submitted; when it was rendered, what was made (`report_json`), and when everyone was emailed |
+| `out_analysis` | Run and subject | Claude's analysis: the review date, the sections (`sections_json`), the EPS corrections (`corrections_json`), when and by which key it was saved. Saving again before the run is submitted replaces it |
+| `user_watchlist_change` | Change to the watch list | Who, when, `add`, `change`, `remove` or `undo`, the reason, the stock's settings before and after |
+| `user_report_recipient` | Person who gets the report email | Address (lower case), name, active or not, who changed it, when and why. Entered through the application only |
+| `out_report_email` | Run and person | Marked just before the email is sent, with Brevo's message id; a retry emails only those without a mark |
+| `ops_run_request` | Extra run asked for | Who, when, `analysis` or `recompute`, the subjects, the reason; when Airflow took it and with which run |
+| `ops_api_call` | Call of an operation | When, the caller (`scripts` or `nightly`), the method and path, the status, and the SQL of a query or why it was refused |
+
+The standing guide is in `out_note` (subject `guide`, one row per version).
+
 ### Views
 
 | View | One row per | Gives |
 |---|---|---|
 | `v_annual` | Company and fiscal year | The absolute values in their latest filed version: revenue, EBITDA, net income, EPS, operating cash flow, capex, free cash flow, interest, cash, the three debts, net debt, assets, liabilities, equity and shares. Shares and EPS are on today's basis. This is what `absolute.py --history` shows |
 | `v_daily` | Company and trading day | The close, the adjusted close and the absolute values as known that day. Flows are trailing twelve months (`_ttm`). Also `market_cap`, `net_debt` and `free_cf_ttm` |
-| `v_watchlist` | Watch list stock | Its settings and its latest evening run (price, P/E, entry price, distance to entry, verdict) |
+| `v_watchlist` | Watch list stock | Its settings and its latest report run (price, P/E, entry price, distance to entry, verdict) |
 | `v_fundamental_latest` | Company, item and period | The latest filed version |
 | `v_quote_latest` | Company (symbol) | Its newest intraday quote: price, change, volume, session, `fetched_at` and `price_at` (fetch time less the delay while the market is open; empty outside the session, when the price is the latest close). Reads `raw_tv_quote` directly, on purpose: a quote is shown as it came, and rebuilding core every hour would cost far more than it adds |
 

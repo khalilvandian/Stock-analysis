@@ -121,9 +121,9 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
 <header>
   <h1>Stock Analysis Pipeline</h1>
   <p class="lede">How data gets from the free sources into the database, and from there to the
-  analyses, the public site and the evening email. One repository and one Python package, run in
+  analyses, the public site and the report email. One repository and one Python package, run in
   four places that meet in one PostgreSQL database.</p>
-  <div class="meta">Updated 2026-11-19 · issues #18, #20, #29, #30, #33, #35 · source: docs/pipeline.html</div>
+  <div class="meta">Updated 2026-12-12 · issues #18, #20, #29, #30, #33, #35, #60 · source: docs/pipeline.html</div>
 </header>
 
 <section>
@@ -136,7 +136,7 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
   </div>
   <figure>
     <div class="scroll">
-<svg viewBox="0 0 1330 670" role="img" aria-label="The ingest job in Azure fetches Yahoo, SEC, TradingView and ECB data and writes it through the database firewall into PostgreSQL; every hour on weekdays the quotes job stores TradingView's latest price of every company; the web API reads the newest coverage snapshot and every ticker's data for the GitHub Pages build, and serves the latest prices to the site's pages; GitHub Actions builds the job's image, which the job pulls at each run; only the ingest job calls the sources, and after each run it computes what the evening run reads (the screener, the watch list's and the market's numbers); the evening run reads those and records its runs through the web API and commits its PDFs and notes, and your analyses read the database directly.">
+<svg viewBox="0 0 1330 670" role="img" aria-label="The ingest job in Azure fetches Yahoo, SEC, TradingView and ECB data and writes it through the database firewall into PostgreSQL; every hour on weekdays the quotes job stores TradingView's latest price of every company; the web API reads the newest coverage snapshot and every ticker's data for the GitHub Pages build, and serves the latest prices to the site's pages; GitHub Actions builds the job's image, which the job pulls at each run; only the ingest job calls the sources, and after each run it computes what Claude's analysis reads (the screener, the watch list's and the market's numbers); Claude, started by Airflow, reads those and saves its analyses through the web API's operations, the report job renders the PDFs into Blob storage and emails them, the site build reads them, and your analyses read the database directly.">
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
     <marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahh" d="M0,0 L10,5 L0,10 z"/></marker>
@@ -263,9 +263,9 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
 
   <!-- PC and Claude sessions -->
   <rect class="box" x="240" y="540" width="222" height="66" rx="6"/>
-  <text class="t" x="254" y="563">Evening run</text>
-  <text class="s" x="254" y="580">Claude session · watchlist.py</text>
-  <text class="s" x="254" y="596">00:00 Italy, Tue–Sat</text>
+  <text class="t" x="254" y="563">Claude's analysis, reports</text>
+  <text class="s" x="254" y="580">routine · stock-report job</text>
+  <text class="s" x="254" y="596">started by Airflow</text>
 
   <rect class="box" x="590" y="540" width="220" height="66" rx="6"/>
   <text class="t" x="604" y="563">Your analyses</text>
@@ -273,9 +273,9 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
   <text class="s" x="604" y="596">on your PC or in a session</text>
 
   <rect class="box" x="890" y="540" width="134" height="66" rx="6"/>
-  <text class="t" x="904" y="563">Evening email</text>
+  <text class="t" x="904" y="563">Report email</text>
   <text class="s" x="904" y="580">via Brevo</text>
-  <text class="s" x="904" y="596">PDFs attached</text>
+  <text class="s" x="904" y="596">one per person</text>
 
   <line class="e" x1="630" y1="538" x2="630" y2="353" marker-start="url(#a)" marker-end="url(#a)"/>
   <text class="el" x="622" y="452" text-anchor="end">direct SQL (PC)</text>
@@ -283,13 +283,13 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
   <text class="el" x="748" y="492">HTTPS (cloud)</text>
 
   <polyline class="e" points="350,540 350,520 852,520 852,250 888,250" marker-end="url(#a)"/>
-  <text class="el" x="470" y="513" text-anchor="middle">commits PDFs + notes</text>
+  <text class="el" x="470" y="513" text-anchor="middle">PDFs (Blob) for the site</text>
 
   <polyline class="e" points="350,606 350,630 957,630 957,608" marker-end="url(#a)"/>
   <text class="el" x="700" y="624" text-anchor="middle">PDFs + summary</text>
 
   <polyline class="e" points="450,538 450,488 700,488 700,439" marker-start="url(#a)" marker-end="url(#a)"/>
-  <text class="el" x="458" y="483">HTTPS: numbers, runs</text>
+  <text class="el" x="458" y="483">HTTPS: operations</text>
 </svg>
     </div>
     <figcaption>The highlighted path runs by itself every night: the ingest job opens the
@@ -299,11 +299,17 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
     the web API for them and recomputes every value that depends on the price. GitHub Actions
     turns code into the image the job runs and turns the repository into the site. Nothing
     else calls the sources: after its build the ingest job runs the nightly analyses (the
-    screener, the watch list's and the market report's numbers), the evening run reads
-    them and records its runs through the web API, and your analyses read the database
+    screener, the watch list's and the market report's numbers). Airflow then starts Claude,
+    which reads them and saves its analyses only through the web API's operations; the report
+    job renders, checks and emails the PDFs, and your analyses read the database
     directly.</figcaption>
   </figure>
 </section>
+
+
+
+
+
 
 
 
@@ -498,7 +504,7 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
   </figure>
   <figure>
     <div class="scroll">
-<svg viewBox="0 0 1300 620" role="img" aria-label="UML activity diagram of the nightly ingest run in three partitions: the ingest job plans tasks, chooses its mode and fetches each due task into the raw layer; if new rows were stored the build rebuilds, in one transaction, only the companies with new raw data; coverage takes the snapshot that the next run reads to choose its mode, then the nightly analyses compute what the evening run reads.">
+<svg viewBox="0 0 1300 620" role="img" aria-label="UML activity diagram of the nightly ingest run in three partitions: the ingest job plans tasks, chooses its mode and fetches each due task into the raw layer; if new rows were stored the build rebuilds, in one transaction, only the companies with new raw data; coverage takes the snapshot that the next run reads to choose its mode, then the nightly analyses compute what Claude&#x27;s analysis reads.">
 <defs><marker id="u1-a" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="u-ah" d="M0,0 L10,5 L0,10"/></marker></defs>
 <rect class="u-frame" x="10" y="10" width="1280" height="600"/>
 <path class="u-frame-tag" d="M10,10 h179 v14 l-9,10 H10 z"/>
@@ -640,7 +646,7 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
 <path class="u-note" d="M850,496 H1221 L1230,505 V553 H850 z M1221,496 V505 H1230"/>
 <text class="u-n" x="858" y="514">nightly analyses: the screener, each watch-list</text>
 <text class="u-n" x="858" y="529">stock&#x27;s and the market&#x27;s numbers (out_*), read</text>
-<text class="u-n" x="858" y="544">by the evening run; ops_run keeps each run&#x27;s summary</text>
+<text class="u-n" x="858" y="544">by Claude&#x27;s analysis; ops_run keeps each run&#x27;s summary</text>
 <path class="u-line dash" d="M850,525 L770,525"/>
 <path class="u-line" d="M345,521 V494 H403 V357.0 A7,7 0 0 1 403,343.0 V262 H281 V170" marker-end="url(#u1-a)"/>
 <text class="u-g" x="290" y="276" text-anchor="start">read by the next run</text>
@@ -1325,18 +1331,17 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
   <h2>The nightly pipeline, in UML</h2>
   <figure>
     <div class="scroll">
-<svg viewBox="0 0 1300 760" role="img" aria-label="UML activity diagram of one weekday night in four partitions. At 22:30 UTC Airflow on the VM opens its run log, then starts one run of the Azure job stock-ingest per heavy step and checks what each stored: fetch, then build; after the build it forks into the quality check, the coverage snapshot, the nightly analyses (then their check) and the price check (then the ready marker and the wait for the Claude session&#x27;s published commit). Coverage and the nightly check join before the site rebuild; everything joins before the run is closed. Any failure interrupts the region: the run is marked failed and an alert is emailed. The Claude session runs at 00:00 Italy time. Every 3 hours a GitHub workflow audits the run log.">
+<svg viewBox="0 0 1300 660" role="img" aria-label="UML activity diagram of one weekday night in three partitions. At 22:30 UTC Airflow on the VM opens its run log, then starts one run of the Azure job stock-ingest per heavy step and checks what each stored: fetch, then build; after the build it forks into the quality check, the coverage snapshot, the nightly analyses (then their check) and the price check (then the ready marker). Coverage and the nightly check join before the site rebuild. Once the prices and the nightly numbers are checked, a decision skips the analysis after an NYSE holiday; otherwise Airflow calls Claude&#x27;s analysis and its reports (the next diagram). Everything joins before the run is closed. Any failure interrupts the region: the run is marked failed and an alert is emailed. Every 3 hours a GitHub workflow audits the run log.">
 <defs><marker id="u7-a" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="u-ah" d="M0,0 L10,5 L0,10"/></marker></defs>
-<rect class="u-frame" x="10" y="10" width="1280" height="740"/>
+<rect class="u-frame" x="10" y="10" width="1280" height="640"/>
 <path class="u-frame-tag" d="M10,10 h144 v14 l-9,10 H10 z"/>
 <text class="u-tagk" x="18" y="26">act</text>
 <text class="u-tag" x="55.5" y="26">stock_nightly</text>
-<rect class="u-part" x="24" y="46" width="1252" height="700"/>
-<path class="u-partl" d="M24,246 H1276 M24,476 H1276 M24,576 H1276 M50,46 V746"/>
+<rect class="u-part" x="24" y="46" width="1252" height="600"/>
+<path class="u-partl" d="M24,246 H1276 M24,476 H1276 M50,46 V646"/>
 <text class="u-lane" x="37" y="146" text-anchor="middle" transform="rotate(-90 37 146)">Airflow · VM</text>
 <text class="u-lane" x="37" y="361" text-anchor="middle" transform="rotate(-90 37 361)">Azure job runs</text>
-<text class="u-lane" x="37" y="526" text-anchor="middle" transform="rotate(-90 37 526)">Claude</text>
-<text class="u-lane" x="37" y="661" text-anchor="middle" transform="rotate(-90 37 661)">GitHub</text>
+<text class="u-lane" x="37" y="561" text-anchor="middle" transform="rotate(-90 37 561)">GitHub</text>
 <path class="u-node" d="M61,108 H79 L61,132 H79 z"/>
 <text class="u-g" x="70" y="148" text-anchor="middle">22:30 UTC</text>
 <text class="u-g" x="70" y="161" text-anchor="middle">Mon–Fri</text>
@@ -1372,10 +1377,6 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
 <text class="u-act" x="762" y="116.5" text-anchor="middle">Mark</text>
 <text class="u-act" x="762" y="131.5" text-anchor="middle">ready</text>
 <path class="u-line" d="M706,120 L722,120" marker-end="url(#u7-a)"/>
-<rect class="u-node" x="818" y="100" width="110" height="40" rx="12"/>
-<text class="u-act" x="873" y="116.5" text-anchor="middle">Wait for the</text>
-<text class="u-act" x="873" y="131.5" text-anchor="middle">session&#x27;s commit</text>
-<path class="u-line" d="M802,120 L818,120" marker-end="url(#u7-a)"/>
 <rect class="u-node" x="616" y="280" width="90" height="40" rx="12"/>
 <text class="u-act" x="661" y="296.5" text-anchor="middle">Nightly</text>
 <text class="u-objm" x="661" y="311.5" text-anchor="middle">db nightly</text>
@@ -1399,22 +1400,37 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
 <text class="u-act" x="897" y="196.5" text-anchor="middle">Rebuild</text>
 <text class="u-act" x="897" y="211.5" text-anchor="middle">the site</text>
 <path class="u-line" d="M840.5,200 L852,200" marker-end="url(#u7-a)"/>
-<rect class="u-solid" x="959.5" y="100" width="5" height="332"/>
-<path class="u-line" d="M928,120 L959.5,120" marker-end="url(#u7-a)"/>
-<path class="u-line" d="M942,200 L959.5,200" marker-end="url(#u7-a)"/>
-<path class="u-line" d="M706,420 L959.5,420" marker-end="url(#u7-a)"/>
-<rect class="u-node" x="978" y="100" width="80" height="40" rx="12"/>
-<text class="u-act" x="1018" y="116.5" text-anchor="middle">Close the</text>
-<text class="u-act" x="1018" y="131.5" text-anchor="middle">run (ok)</text>
-<path class="u-line" d="M964.5,120 L978,120" marker-end="url(#u7-a)"/>
-<circle class="u-node" cx="1090" cy="120" r="11"/>
-<circle class="u-solid" cx="1090" cy="120" r="6.5"/>
-<path class="u-line" d="M1058,120 L1079,120" marker-end="url(#u7-a)"/>
-<path class="u-note" d="M978,286 H1133 L1142,295 V358 H978 z M1133,286 V295 H1142"/>
-<text class="u-n" x="986" y="304">each a run of stock-ingest,</text>
-<text class="u-n" x="986" y="319">started through Azure&#x27;s API;</text>
-<text class="u-n" x="986" y="334">Airflow waits in its</text>
-<text class="u-n" x="986" y="349">triggerer (deferred)</text>
+<rect class="u-solid" x="815.5" y="100" width="5" height="65"/>
+<path class="u-line" d="M802,120 L815.5,120" marker-end="url(#u7-a)"/>
+<path class="u-line" d="M790,180 L790,155 L815.5,155" marker-end="url(#u7-a)"/>
+<path class="u-node" d="M846,107 L859,120 L846,133 L833,120 z"/>
+<path class="u-line" d="M820.5,120 L833,120" marker-end="url(#u7-a)"/>
+<rect class="u-node" x="874" y="100" width="82" height="40" rx="12"/>
+<text class="u-act" x="915" y="116.5" text-anchor="middle">Analysis,</text>
+<text class="u-act" x="915" y="131.5" text-anchor="middle">reports</text>
+<path class="u-rake" d="M942,126 v10 M937,136 v-5 h10 v5"/>
+<path class="u-line" d="M859,120 L874,120" marker-end="url(#u7-a)"/>
+<text class="u-g" x="858" y="96" text-anchor="start">[session]</text>
+<path class="u-node" d="M976,107 L989,120 L976,133 L963,120 z"/>
+<path class="u-line" d="M956,120 L963,120" marker-end="url(#u7-a)"/>
+<path class="u-line" d="M846,107 L846,70 L976,70 L976,107" marker-end="url(#u7-a)"/>
+<text class="u-g" x="852" y="66" text-anchor="start">[after an NYSE holiday]</text>
+<rect class="u-solid" x="1001.5" y="100" width="5" height="332"/>
+<path class="u-line" d="M989,120 L1001.5,120" marker-end="url(#u7-a)"/>
+<path class="u-line" d="M942,200 L1001.5,200" marker-end="url(#u7-a)"/>
+<path class="u-line" d="M706,420 L1001.5,420" marker-end="url(#u7-a)"/>
+<rect class="u-node" x="1018" y="100" width="72" height="40" rx="12"/>
+<text class="u-act" x="1054" y="116.5" text-anchor="middle">Close the</text>
+<text class="u-act" x="1054" y="131.5" text-anchor="middle">run (ok)</text>
+<path class="u-line" d="M1006.5,120 L1018,120" marker-end="url(#u7-a)"/>
+<circle class="u-node" cx="1118" cy="120" r="11"/>
+<circle class="u-solid" cx="1118" cy="120" r="6.5"/>
+<path class="u-line" d="M1090,120 L1107,120" marker-end="url(#u7-a)"/>
+<path class="u-note" d="M1012,256 H1135 L1144,265 V328 H1012 z M1135,256 V265 H1144"/>
+<text class="u-n" x="1020" y="274">each a run of</text>
+<text class="u-n" x="1020" y="289">stock-ingest via</text>
+<text class="u-n" x="1020" y="304">Azure&#x27;s API, waited</text>
+<text class="u-n" x="1020" y="319">for in the triggerer</text>
 <path class="u-note" d="M452,160 H583 L592,169 V217 H452 z M583,160 V169 H592"/>
 <text class="u-n" x="460" y="178">checks: SQL on what</text>
 <text class="u-n" x="460" y="193">the step stored, in</text>
@@ -1431,65 +1447,187 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
 <text class="u-n" x="1170" y="333">(after retries)</text>
 <text class="u-n" x="1170" y="348">or a wait past</text>
 <text class="u-n" x="1170" y="363">its limit</text>
-<path class="u-node" d="M61,514 H79 L61,538 H79 z"/>
-<text class="u-g" x="70" y="554" text-anchor="middle">00:00 Italy</text>
-<text class="u-g" x="70" y="567" text-anchor="middle">Tue–Sat</text>
-<rect class="u-node" x="98" y="506" width="140" height="40" rx="12"/>
-<text class="u-act" x="168" y="522.5" text-anchor="middle">Wait for the newest</text>
-<text class="u-act" x="168" y="537.5" text-anchor="middle">price (up to 1 h)</text>
-<path class="u-line" d="M79,526 L98,526" marker-end="url(#u7-a)"/>
-<rect class="u-node" x="258" y="504" width="140" height="44" rx="12"/>
-<text class="u-act" x="328" y="522.5" text-anchor="middle">Notes, reports,</text>
-<text class="u-act" x="328" y="537.5" text-anchor="middle">validate</text>
-<path class="u-rake" d="M384,534 v10 M379,544 v-5 h10 v5"/>
-<path class="u-line" d="M238,526 L258,526" marker-end="url(#u7-a)"/>
-<rect class="u-node" x="418" y="506" width="112" height="40" rx="12"/>
-<text class="u-act" x="474" y="530" text-anchor="middle">Commit to main</text>
-<path class="u-line" d="M398,526 L418,526" marker-end="url(#u7-a)"/>
-<rect class="u-node" x="550" y="506" width="100" height="40" rx="12"/>
-<text class="u-act" x="600" y="530" text-anchor="middle">Email the run</text>
-<path class="u-line" d="M530,526 L550,526" marker-end="url(#u7-a)"/>
-<circle class="u-node" cx="680" cy="526" r="11"/>
-<circle class="u-solid" cx="680" cy="526" r="6.5"/>
-<path class="u-line" d="M650,526 L669,526" marker-end="url(#u7-a)"/>
-<rect class="u-node" x="420" y="640" width="140" height="40" rx="12"/>
-<text class="u-act" x="490" y="656.5" text-anchor="middle">Pages publishes</text>
-<text class="u-act" x="490" y="671.5" text-anchor="middle">the site</text>
-<path class="u-line" d="M474,546 L474,640" marker-end="url(#u7-a)"/>
-<text class="u-g" x="480" y="600" text-anchor="start">push</text>
-<path class="u-line" d="M897,220 L897,668 L560,668" marker-end="url(#u7-a)"/>
-<text class="u-g" x="903" y="560" text-anchor="start">workflow_dispatch</text>
-<circle class="u-node" cx="490" cy="724" r="9"/>
-<path class="u-line" d="M483.6,717.6 L496.4,730.4 M483.6,730.4 L496.4,717.6"/>
-<path class="u-line" d="M490,680 L490,715" marker-end="url(#u7-a)"/>
-<path class="u-line dash" d="M540,640 V600 H826 V140" marker-end="url(#u7-a)"/>
-<text class="u-g" x="832" y="596" text-anchor="start">read through the GitHub API</text>
-<path class="u-node" d="M61,648 H79 L61,672 H79 z"/>
-<text class="u-g" x="70" y="642" text-anchor="middle">every 3 h</text>
-<rect class="u-node" x="98" y="640" width="120" height="40" rx="12"/>
-<text class="u-act" x="158" y="656.5" text-anchor="middle">Audit the</text>
-<text class="u-act" x="158" y="671.5" text-anchor="middle">run log</text>
-<path class="u-line" d="M79,660 L98,660" marker-end="url(#u7-a)"/>
-<path class="u-node" d="M254,647 L267,660 L254,673 L241,660 z"/>
-<path class="u-line" d="M218,660 L241,660" marker-end="url(#u7-a)"/>
-<circle class="u-node" cx="254" cy="720" r="11"/>
-<circle class="u-solid" cx="254" cy="720" r="6.5"/>
-<path class="u-line" d="M254,673 L254,709" marker-end="url(#u7-a)"/>
-<text class="u-g" x="262" y="706" text-anchor="start">[ok]</text>
-<rect class="u-node" x="292" y="640" width="108" height="40" rx="12"/>
-<text class="u-act" x="346" y="656.5" text-anchor="middle">Fail: GitHub</text>
-<text class="u-act" x="346" y="671.5" text-anchor="middle">emails you</text>
-<path class="u-line" d="M267,660 L292,660" marker-end="url(#u7-a)"/>
-<circle class="u-node" cx="346" cy="724" r="9"/>
-<path class="u-line" d="M339.6,717.6 L352.4,730.4 M339.6,730.4 L352.4,717.6"/>
-<path class="u-line" d="M346,680 L346,715" marker-end="url(#u7-a)"/>
-<path class="u-note" d="M600,682 H891 L900,691 V739 H600 z M891,682 V691 H900"/>
-<text class="u-n" x="608" y="700">pipeline-watch.yml, outside Airflow: the last due</text>
-<text class="u-n" x="608" y="715">night ran ok, and on weekdays a quotes run in the</text>
-<text class="u-n" x="608" y="730">last 2 hours; it catches Airflow being down</text>
+<rect class="u-node" x="820" y="540" width="140" height="40" rx="12"/>
+<text class="u-act" x="890" y="556.5" text-anchor="middle">Pages publishes</text>
+<text class="u-act" x="890" y="571.5" text-anchor="middle">the site</text>
+<path class="u-line" d="M897,220 L897,540" marker-end="url(#u7-a)"/>
+<text class="u-g" x="903" y="500" text-anchor="start">workflow_dispatch</text>
+<circle class="u-node" cx="890.0" cy="624" r="9"/>
+<path class="u-line" d="M883.6,617.6 L896.4,630.4 M883.6,630.4 L896.4,617.6"/>
+<path class="u-line" d="M890,580 L890,615" marker-end="url(#u7-a)"/>
+<path class="u-node" d="M61,548 H79 L61,572 H79 z"/>
+<text class="u-g" x="70" y="542" text-anchor="middle">every 3 h</text>
+<rect class="u-node" x="98" y="540" width="120" height="40" rx="12"/>
+<text class="u-act" x="158" y="556.5" text-anchor="middle">Audit the</text>
+<text class="u-act" x="158" y="571.5" text-anchor="middle">run log</text>
+<path class="u-line" d="M79,560 L98,560" marker-end="url(#u7-a)"/>
+<path class="u-node" d="M254,547 L267,560 L254,573 L241,560 z"/>
+<path class="u-line" d="M218,560 L241,560" marker-end="url(#u7-a)"/>
+<circle class="u-node" cx="254" cy="620" r="11"/>
+<circle class="u-solid" cx="254" cy="620" r="6.5"/>
+<path class="u-line" d="M254,573 L254,609" marker-end="url(#u7-a)"/>
+<text class="u-g" x="262" y="606" text-anchor="start">[ok]</text>
+<rect class="u-node" x="292" y="540" width="108" height="40" rx="12"/>
+<text class="u-act" x="346" y="556.5" text-anchor="middle">Fail: GitHub</text>
+<text class="u-act" x="346" y="571.5" text-anchor="middle">emails you</text>
+<path class="u-line" d="M267,560 L292,560" marker-end="url(#u7-a)"/>
+<circle class="u-node" cx="346" cy="624" r="9"/>
+<path class="u-line" d="M339.6,617.6 L352.4,630.4 M339.6,630.4 L352.4,617.6"/>
+<path class="u-line" d="M346,580 L346,615" marker-end="url(#u7-a)"/>
+<path class="u-note" d="M440,528 H761 L770,537 V600 H440 z M761,528 V537 H770"/>
+<text class="u-n" x="448" y="546">pipeline-watch.yml, outside Airflow: the last due</text>
+<text class="u-n" x="448" y="561">night ran ok, on weekdays a quotes run in the last</text>
+<text class="u-n" x="448" y="576">2 hours, and no run request waiting over an hour;</text>
+<text class="u-n" x="448" y="591">it catches Airflow being down</text>
 </svg>
     </div>
     <figcaption>Activity diagram: one weekday night of the Airflow DAG <code>stock_nightly</code>. Airflow starts each heavy step as a run of the Azure job <code>stock-ingest</code>, checks what it stored, and alerts when a step fails or doesn't come.</figcaption>
+  </figure>
+  <figure>
+    <div class="scroll">
+<svg viewBox="0 0 1300 500" role="img" aria-label="UML activity diagram of Claude&#x27;s analysis and its reports (stock_orch.steps), called by both DAGs with a run key and the subjects. Airflow opens the analysis run and starts the Claude routine through its API, sending the run key and the trading day, then waits in its triggerer. Claude, in a fresh session, reads the standing guide, the stored numbers and the earlier analyses through the application, saves one analysis per subject and submits the run. Airflow then runs the stock-report job three times (render the PDFs into Blob storage, validate them, email them), checks the report, and rebuilds the site, which GitHub Pages publishes.">
+<defs><marker id="u14-a" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="u-ah" d="M0,0 L10,5 L0,10"/></marker></defs>
+<rect class="u-frame" x="10" y="10" width="1280" height="480"/>
+<path class="u-frame-tag" d="M10,10 h172 v14 l-9,10 H10 z"/>
+<text class="u-tagk" x="18" y="26">act</text>
+<text class="u-tag" x="55.5" y="26">Analysis, reports</text>
+<rect class="u-part" x="24" y="46" width="1252" height="430"/>
+<path class="u-partl" d="M24,166 H1276 M24,276 H1276 M24,386 H1276 M50,46 V476"/>
+<text class="u-lane" x="37" y="106" text-anchor="middle" transform="rotate(-90 37 106)">Airflow</text>
+<text class="u-lane" x="37" y="221" text-anchor="middle" transform="rotate(-90 37 221)">Claude</text>
+<text class="u-lane" x="37" y="331" text-anchor="middle" transform="rotate(-90 37 331)">stock-report runs</text>
+<text class="u-lane" x="37" y="431" text-anchor="middle" transform="rotate(-90 37 431)">GitHub</text>
+<rect class="u-node" x="62" y="96" width="18" height="20"/>
+<text class="u-g" x="60" y="132" text-anchor="start">run key,</text>
+<text class="u-g" x="60" y="145" text-anchor="start">subjects</text>
+<rect class="u-node" x="100" y="84" width="140" height="44" rx="12"/>
+<text class="u-act" x="170" y="102.5" text-anchor="middle">Open the run,</text>
+<text class="u-act" x="170" y="117.5" text-anchor="middle">start the routine</text>
+<path class="u-line" d="M80,106 L100,106" marker-end="url(#u14-a)"/>
+<rect class="u-node" x="330" y="84" width="150" height="44" rx="12"/>
+<text class="u-act" x="405" y="102.5" text-anchor="middle">Wait for the submit</text>
+<text class="u-act" x="405" y="117.5" text-anchor="middle">(every 5 min, 4 h)</text>
+<path class="u-line" d="M240,106 L330,106" marker-end="url(#u14-a)"/>
+<rect class="u-node" x="100" y="199" width="180" height="44" rx="12"/>
+<text class="u-act" x="190" y="217.5" text-anchor="middle">Read the guide, the</text>
+<text class="u-act" x="190" y="232.5" text-anchor="middle">numbers, earlier analyses</text>
+<path class="u-line dash" d="M170,128 L170,199" marker-end="url(#u14-a)"/>
+<text class="u-g" x="176" y="150" text-anchor="start">routine fire: mode, run_key, trading_day</text>
+<rect class="u-node" x="300" y="199" width="150" height="44" rx="12"/>
+<text class="u-act" x="375" y="217.5" text-anchor="middle">Research, write,</text>
+<text class="u-act" x="375" y="232.5" text-anchor="middle">save each subject</text>
+<path class="u-line" d="M280,221 L300,221" marker-end="url(#u14-a)"/>
+<rect class="u-node" x="470" y="199" width="110" height="44" rx="12"/>
+<text class="u-act" x="525" y="217.5" text-anchor="middle">Submit</text>
+<text class="u-act" x="525" y="232.5" text-anchor="middle">the run</text>
+<path class="u-line" d="M450,221 L470,221" marker-end="url(#u14-a)"/>
+<circle class="u-node" cx="612" cy="221" r="9"/>
+<path class="u-line" d="M605.6,214.6 L618.4,227.4 M605.6,227.4 L618.4,214.6"/>
+<path class="u-line" d="M580,221 L603,221" marker-end="url(#u14-a)"/>
+<path class="u-line dash" d="M525,199 L525,150 L435,150 L435,128" marker-end="url(#u14-a)"/>
+<path class="u-note" d="M1000,180 H1261 L1270,189 V222 H1000 z M1261,180 V189 H1270"/>
+<text class="u-n" x="1008" y="198">only through the application, with the</text>
+<text class="u-n" x="1008" y="213">nightly key: no commit, PDF or email</text>
+<rect class="u-node" x="660" y="311" width="110" height="40" rx="12"/>
+<text class="u-act" x="715" y="327.5" text-anchor="middle">Render</text>
+<text class="u-objm" x="715" y="342.5" text-anchor="middle">render RUN</text>
+<path class="u-line" d="M480,106 L715,106 L715,311" marker-end="url(#u14-a)"/>
+<rect class="u-node" x="790" y="311" width="110" height="40" rx="12"/>
+<text class="u-act" x="845" y="327.5" text-anchor="middle">Validate</text>
+<text class="u-objm" x="845" y="342.5" text-anchor="middle">validate RUN</text>
+<path class="u-line" d="M770,331 L790,331" marker-end="url(#u14-a)"/>
+<rect class="u-node" x="920" y="311" width="110" height="40" rx="12"/>
+<text class="u-act" x="975" y="327.5" text-anchor="middle">Email</text>
+<text class="u-objm" x="975" y="342.5" text-anchor="middle">email RUN</text>
+<path class="u-line" d="M900,331 L920,331" marker-end="url(#u14-a)"/>
+<path class="u-note" d="M100,310 H341 L350,319 V352 H100 z M341,310 V319 H350"/>
+<text class="u-n" x="108" y="328">PDFs into Blob storage; one email per</text>
+<text class="u-n" x="108" y="343">person on the list, once per run</text>
+<rect class="u-node" x="920" y="86" width="110" height="40" rx="12"/>
+<text class="u-act" x="975" y="102.5" text-anchor="middle">Check</text>
+<text class="u-act" x="975" y="117.5" text-anchor="middle">the report</text>
+<path class="u-line" d="M975,311 L975,126" marker-end="url(#u14-a)"/>
+<rect class="u-node" x="1060" y="86" width="100" height="40" rx="12"/>
+<text class="u-act" x="1110" y="102.5" text-anchor="middle">Rebuild</text>
+<text class="u-act" x="1110" y="117.5" text-anchor="middle">the site</text>
+<path class="u-line" d="M1030,106 L1060,106" marker-end="url(#u14-a)"/>
+<circle class="u-node" cx="1200" cy="106" r="11"/>
+<circle class="u-solid" cx="1200" cy="106" r="6.5"/>
+<path class="u-line" d="M1160,106 L1189,106" marker-end="url(#u14-a)"/>
+<rect class="u-node" x="1040" y="411" width="140" height="40" rx="12"/>
+<text class="u-act" x="1110" y="427.5" text-anchor="middle">Pages publishes</text>
+<text class="u-act" x="1110" y="442.5" text-anchor="middle">the site</text>
+<path class="u-line" d="M1110,126 L1110,411" marker-end="url(#u14-a)"/>
+<text class="u-g" x="1116" y="380" text-anchor="start">workflow_dispatch</text>
+<circle class="u-node" cx="1230" cy="431" r="9"/>
+<path class="u-line" d="M1223.6,424.6 L1236.4,437.4 M1223.6,437.4 L1236.4,424.6"/>
+<path class="u-line" d="M1180,431 L1221,431" marker-end="url(#u14-a)"/>
+</svg>
+    </div>
+    <figcaption>Activity diagram: Claude's analysis and its reports (<code>stock_orch.steps</code>), the same in both DAGs. Airflow starts Claude and waits; Claude works only through the application; Airflow does everything after it.</figcaption>
+  </figure>
+  <figure>
+    <div class="scroll">
+<svg viewBox="0 0 1300 230" role="img" aria-label="UML activity diagram of an extra analysis: every 15 minutes, or started by hand, Airflow takes the oldest run request; with none it stops. Otherwise it opens its run log; for a recompute request it runs the nightly numbers again on stock-ingest and checks them; then it calls Claude&#x27;s analysis and its reports for the request&#x27;s subjects and closes the run.">
+<defs><marker id="u15-a" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="u-ah" d="M0,0 L10,5 L0,10"/></marker></defs>
+<rect class="u-frame" x="10" y="10" width="1280" height="210"/>
+<path class="u-frame-tag" d="M10,10 h151 v14 l-9,10 H10 z"/>
+<text class="u-tagk" x="18" y="26">act</text>
+<text class="u-tag" x="55.5" y="26">stock_analysis</text>
+<rect class="u-part" x="24" y="46" width="1252" height="170"/>
+<path class="u-partl" d="M24,131 H1276 M50,46 V216"/>
+<text class="u-lane" x="37" y="88" text-anchor="middle" transform="rotate(-90 37 88)">Airflow</text>
+<text class="u-lane" x="37" y="173" text-anchor="middle" transform="rotate(-90 37 173)">Azure</text>
+<path class="u-node" d="M63,76 H81 L63,100 H81 z"/>
+<text class="u-g" x="60" y="124">every 15 min, or by hand</text>
+<rect class="u-node" x="100" y="68" width="110" height="40" rx="12"/>
+<text class="u-act" x="155" y="84.5" text-anchor="middle">Take the oldest</text>
+<text class="u-act" x="155" y="99.5" text-anchor="middle">run request</text>
+<path class="u-line" d="M81,88 L100,88" marker-end="url(#u15-a)"/>
+<path class="u-node" d="M240,75 L253,88 L240,101 L227,88 z"/>
+<path class="u-line" d="M210,88 L227,88" marker-end="url(#u15-a)"/>
+<circle class="u-node" cx="240" cy="118" r="9"/>
+<path class="u-line" d="M233.6,111.6 L246.4,124.4 M233.6,124.4 L246.4,111.6"/>
+<path class="u-line" d="M240,101 L240,109" marker-end="url(#u15-a)"/>
+<text class="u-g" x="254" y="122" text-anchor="start">[none]</text>
+<rect class="u-node" x="280" y="68" width="90" height="40" rx="12"/>
+<text class="u-act" x="325" y="84.5" text-anchor="middle">Open the</text>
+<text class="u-act" x="325" y="99.5" text-anchor="middle">run log</text>
+<path class="u-line" d="M253,88 L280,88" marker-end="url(#u15-a)"/>
+<path class="u-node" d="M400,75 L413,88 L400,101 L387,88 z"/>
+<path class="u-line" d="M370,88 L387,88" marker-end="url(#u15-a)"/>
+<rect class="u-node" x="440" y="153" width="120" height="40" rx="12"/>
+<text class="u-act" x="500" y="169.5" text-anchor="middle">Nightly again</text>
+<text class="u-objm" x="500" y="184.5" text-anchor="middle">db nightly</text>
+<path class="u-line" d="M400,101 L400,173 L440,173" marker-end="url(#u15-a)"/>
+<text class="u-g" x="406" y="150" text-anchor="start">[recompute]</text>
+<rect class="u-node" x="590" y="68" width="100" height="40" rx="12"/>
+<text class="u-act" x="640" y="84.5" text-anchor="middle">Check the</text>
+<text class="u-act" x="640" y="99.5" text-anchor="middle">nightly</text>
+<path class="u-line" d="M560,173 L640,173 L640,108" marker-end="url(#u15-a)"/>
+<path class="u-node" d="M720,75 L733,88 L720,101 L707,88 z"/>
+<path class="u-line" d="M690,88 L707,88" marker-end="url(#u15-a)"/>
+<path class="u-line" d="M400,75 L400,58 L720,58 L720,75" marker-end="url(#u15-a)"/>
+<text class="u-g" x="406" y="54" text-anchor="start">[analysis]</text>
+<rect class="u-node" x="752" y="68" width="110" height="40" rx="12"/>
+<text class="u-act" x="807" y="84.5" text-anchor="middle">Analysis,</text>
+<text class="u-act" x="807" y="99.5" text-anchor="middle">reports</text>
+<path class="u-rake" d="M848,94 v10 M843,104 v-5 h10 v5"/>
+<path class="u-line" d="M733,88 L752,88" marker-end="url(#u15-a)"/>
+<rect class="u-node" x="886" y="68" width="90" height="40" rx="12"/>
+<text class="u-act" x="931" y="84.5" text-anchor="middle">Close the</text>
+<text class="u-act" x="931" y="99.5" text-anchor="middle">run</text>
+<path class="u-line" d="M862,88 L886,88" marker-end="url(#u15-a)"/>
+<circle class="u-node" cx="1010" cy="88" r="11"/>
+<circle class="u-solid" cx="1010" cy="88" r="6.5"/>
+<path class="u-line" d="M976,88 L999,88" marker-end="url(#u15-a)"/>
+<path class="u-note" d="M1040,64 H1251 L1260,73 V121 H1040 z M1251,64 V73 H1260"/>
+<text class="u-n" x="1048" y="82">requests: ops_run_request,</text>
+<text class="u-n" x="1048" y="97">made by Claude or Babak</text>
+<text class="u-n" x="1048" y="112">through the application</text>
+</svg>
+    </div>
+    <figcaption>Activity diagram: the DAG <code>stock_analysis</code>, for an analysis asked for between nights.</figcaption>
   </figure>
   <figure>
     <div class="scroll">
@@ -1530,7 +1668,7 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
   </figure>
   <figure>
     <div class="scroll">
-<svg viewBox="0 0 1300 230" role="img" aria-label="UML state machine of a pipeline run: it starts running, becomes ready when the data checks pass, and ok when the evening commit is published; a failed step while running or ready makes it failed. ok and failed are final.">
+<svg viewBox="0 0 1300 230" role="img" aria-label="UML state machine of a pipeline run: it starts running, becomes ready when the data checks pass, and ok when the reports are emailed and the site rebuilt (or the analysis was skipped after an NYSE holiday); a failed step while running or ready makes it failed. ok and failed are final.">
 <defs><marker id="u8-a" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="u-ah" d="M0,0 L10,5 L0,10"/></marker></defs>
 <rect class="u-frame" x="10" y="10" width="1280" height="210"/>
 <path class="u-frame-tag" d="M10,10 h165 v14 l-9,10 H10 z"/>
@@ -1547,7 +1685,7 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
 <rect class="u-node" x="890" y="70" width="120" height="40" rx="10"/>
 <text class="u-act" x="950" y="94" text-anchor="middle">ok</text>
 <path class="u-line" d="M620,90 L890,90" marker-end="url(#u8-a)"/>
-<text class="u-g" x="755" y="82" text-anchor="middle">evening commit published / finish</text>
+<text class="u-g" x="755" y="82" text-anchor="middle">reports emailed, site rebuilt / finish</text>
 <circle class="u-node" cx="1070" cy="90" r="11"/>
 <circle class="u-solid" cx="1070" cy="90" r="6.5"/>
 <path class="u-line" d="M1010,90 L1059,90" marker-end="url(#u8-a)"/>
@@ -1566,11 +1704,11 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
 <text class="u-n" x="1068" y="178">(ok, waiting or failed)</text>
 </svg>
     </div>
-    <figcaption>State machine: the status of a run in <code>ops_pipeline_run</code>, which the session's marker and the audit read.</figcaption>
+    <figcaption>State machine: the status of a run in <code>ops_pipeline_run</code>, which the audit reads.</figcaption>
   </figure>
   <figure>
     <div class="scroll">
-<svg viewBox="0 0 1300 560" role="img" aria-label="UML deployment diagram: in Azure, a free B2ats v2 virtual machine runs Airflow&#x27;s always-on parts in Docker (scheduler, DAG processor, triggerer, the execution API); a Container Apps environment runs the Airflow UI as an app that scales to zero and the stock-ingest and stock-quotes jobs, which Airflow starts; the PostgreSQL server stock-db-bk holds the stock and airflow databases; Blob storage keeps the task logs; App Service runs the web API. Anthropic runs the scheduled Claude session, GitHub the Pages and pipeline-watch workflows, Brevo sends the emails, and the PC runs the same Docker setup for development.">
+<svg viewBox="0 0 1300 560" role="img" aria-label="UML deployment diagram: in Azure, a free B2ats v2 virtual machine runs Airflow&#x27;s always-on parts in Docker (scheduler, DAG processor, triggerer, the execution API); a Container Apps environment runs the Airflow UI as an app that scales to zero and the stock-ingest, stock-quotes and stock-report jobs, which Airflow starts; the PostgreSQL server stock-db-bk holds the stock and airflow databases; Blob storage keeps the task logs; App Service runs the web API and its operations; a second Blob account keeps the report PDFs. Anthropic runs the Claude routine that Airflow starts, GitHub the Pages and pipeline-watch workflows, Brevo sends the emails, and the PC runs the same Docker setup for development.">
 <defs><marker id="u9-a" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="u-ah" d="M0,0 L10,5 L0,10"/></marker></defs>
 <rect class="u-frame" x="10" y="10" width="1280" height="540"/>
 <path class="u-frame-tag" d="M10,10 h277 v14 l-9,10 H10 z"/>
@@ -1616,18 +1754,22 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
 <path class="u-line" d="M902,110 l8,-8"/>
 <text class="u-kw" x="488" y="126">«executionEnvironment»</text>
 <text class="u-cname" x="488" y="141">Container Apps environment</text>
-<rect class="u-node" x="494" y="152" width="392" height="38"/>
-<path class="u-line" d="M869,158 h7 l4,4 v10 h-11 z M876,158 v4 h4"/>
-<text class="u-kw" x="502" y="167">«container app»</text>
-<text class="u-attr" x="502" y="182">airflow-ui · api-server · core, scales to zero</text>
-<rect class="u-node" x="494" y="204" width="392" height="38"/>
-<path class="u-line" d="M869,210 h7 l4,4 v10 h-11 z M876,210 v4 h4"/>
-<text class="u-kw" x="502" y="219">«job»</text>
-<text class="u-attr" x="502" y="234">stock-ingest · fetch, build, check, coverage, nightly</text>
-<rect class="u-node" x="494" y="256" width="392" height="38"/>
-<path class="u-line" d="M869,262 h7 l4,4 v10 h-11 z M876,262 v4 h4"/>
-<text class="u-kw" x="502" y="271">«job»</text>
-<text class="u-attr" x="502" y="286">stock-quotes · db quotes</text>
+<rect class="u-node" x="494" y="148" width="392" height="38"/>
+<path class="u-line" d="M869,154 h7 l4,4 v10 h-11 z M876,154 v4 h4"/>
+<text class="u-kw" x="502" y="163">«container app»</text>
+<text class="u-attr" x="502" y="178">airflow-ui · api-server · core, scales to zero</text>
+<rect class="u-node" x="494" y="192" width="392" height="38"/>
+<path class="u-line" d="M869,198 h7 l4,4 v10 h-11 z M876,198 v4 h4"/>
+<text class="u-kw" x="502" y="207">«job»</text>
+<text class="u-attr" x="502" y="222">stock-ingest · fetch, build, check, coverage, nightly</text>
+<rect class="u-node" x="494" y="236" width="392" height="38"/>
+<path class="u-line" d="M869,242 h7 l4,4 v10 h-11 z M876,242 v4 h4"/>
+<text class="u-kw" x="502" y="251">«job»</text>
+<text class="u-attr" x="502" y="266">stock-quotes · db quotes</text>
+<rect class="u-node" x="494" y="280" width="392" height="38"/>
+<path class="u-line" d="M869,286 h7 l4,4 v10 h-11 z M876,286 v4 h4"/>
+<text class="u-kw" x="502" y="295">«job»</text>
+<text class="u-attr" x="502" y="310">stock-report · render, validate, email</text>
 <rect class="u-node" x="42" y="362" width="420" height="38"/>
 <path class="u-line" d="M445,368 h7 l4,4 v10 h-11 z M452,368 v4 h4"/>
 <text class="u-kw" x="50" y="377">«database»</text>
@@ -1635,11 +1777,11 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
 <rect class="u-node" x="42" y="418" width="420" height="38"/>
 <path class="u-line" d="M445,424 h7 l4,4 v10 h-11 z M452,424 v4 h4"/>
 <text class="u-kw" x="50" y="433">«artifact»</text>
-<text class="u-attr" x="50" y="448">Blob storage · Airflow task logs</text>
+<text class="u-attr" x="50" y="448">Blob storage · task logs; report PDFs</text>
 <rect class="u-node" x="478" y="362" width="424" height="38"/>
 <path class="u-line" d="M885,368 h7 l4,4 v10 h-11 z M892,368 v4 h4"/>
 <text class="u-kw" x="486" y="377">«executionEnvironment»</text>
-<text class="u-attr" x="486" y="392">stock-api-bk · App Service, api/app.py</text>
+<text class="u-attr" x="486" y="392">stock-api-bk · App Service, api/ (operations)</text>
 <path class="u-line" d="M252,340 L252,362"/>
 <text class="u-g" x="232" y="354" text-anchor="start">SQL</text>
 <path class="u-line" d="M462,222 L478,222"/>
@@ -1656,7 +1798,7 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
 <rect class="u-node" x="986" y="104" width="268" height="38"/>
 <path class="u-line" d="M1237,110 h7 l4,4 v10 h-11 z M1244,110 v4 h4"/>
 <text class="u-kw" x="994" y="119">«executionEnvironment»</text>
-<text class="u-attr" x="994" y="134">Scheduled Claude session</text>
+<text class="u-attr" x="994" y="134">Claude routine, started by Airflow</text>
 <path class="u-node" d="M970,196 l10,-10 h300 v140 l-10,10 z"/>
 <rect class="u-node" x="970" y="196" width="300" height="140"/>
 <path class="u-line" d="M1270,196 l10,-10"/>
@@ -1683,13 +1825,15 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
 <path class="u-line" d="M986,123 L940,123 L940,381 L902,381"/>
 <text class="u-g" x="946" y="170" text-anchor="start">HTTPS</text>
 <path class="u-line" d="M1120,154 L1120,186"/>
-<text class="u-g" x="1126" y="180" text-anchor="start">git push</text>
+<text class="u-g" x="1126" y="180" text-anchor="start">reads main</text>
 <path class="u-line" d="M916,260 L970,260"/>
 <text class="u-g" x="928" y="252" text-anchor="start">GitHub API</text>
 <path class="u-line" d="M916,405 L970,405"/>
 <text class="u-g" x="928" y="398" text-anchor="start">alerts</text>
 <path class="u-line" d="M970,500 L930,500 L930,171 L902,171"/>
 <text class="u-g" x="860" y="492" text-anchor="start">HTTPS, your IP only</text>
+<path class="u-line" d="M300,102 L300,90 L960,90 L960,113 L986,113"/>
+<text class="u-g" x="620" y="86" text-anchor="middle">starts the routine (HTTPS)</text>
 </svg>
     </div>
     <figcaption>Deployment diagram: where each part runs on Azure, and how they talk.</figcaption>
@@ -1700,7 +1844,7 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
   <h2>One day, in UTC</h2>
   <figure>
     <div class="scroll">
-<svg viewBox="0 0 1330 216" role="img" aria-label="Daily timeline in UTC: the quotes job every hour on weekdays, around the clock; the Airflow DAG stock_nightly from 22:30, which starts and checks each job run and waits for the Claude session; the Claude session at 00:00 Italy time (23:00 UTC in winter), which republishes the site when it commits; the ingest job from 22:30, usually about 25 minutes and at most until 01:30; the site rebuilt by Airflow after the night; the pipeline audit every 3 hours.">
+<svg viewBox="0 0 1330 216" role="img" aria-label="Daily timeline in UTC: the quotes job every hour on weekdays, around the clock; the Airflow DAG stock_nightly from 22:30, which starts and checks each job run, then starts Claude's analysis once the data is checked and, after Claude submits, renders, checks and emails the reports; the ingest job from 22:30, usually about 25 minutes and at most until 01:30; the site rebuilt by Airflow after the night; the pipeline audit every 3 hours.">
   <defs>
     <marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
   </defs>
@@ -1717,14 +1861,15 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
   </g>
   <text class="tick" x="70" y="18">UTC · Italy is UTC+1 in winter, UTC+2 in summer</text>
 
-  <!-- the scheduled Claude session: 00:00 Italy time, Tuesday to Saturday (23:00 UTC in winter) -->
-  <rect class="mute" x="530" y="34" width="69" height="14" rx="3"/>
-  <text class="k" x="610" y="45">Claude session (00:00 Italy, Tue–Sat): notes, PDFs from the nightly numbers, email</text>
+  <!-- Claude's analysis: started by Airflow once the data is checked, at most 4 hours -->
+  <rect class="cap" x="530" y="34" width="368" height="14" rx="3"/>
+  <rect class="mute" x="530" y="34" width="92" height="14" rx="3"/>
+  <text class="k" x="908" y="45">Claude's analysis, started by Airflow (at most 4 h), then the reports</text>
 
   <!-- nightly pipeline (Airflow) -->
   <rect class="cap" x="484" y="56" width="460" height="14" rx="3"/>
   <rect class="run" x="484" y="56" width="184" height="14" rx="3"/>
-  <text class="k" x="474" y="67" text-anchor="end">Airflow stock_nightly (22:30): starts each step, checks it, waits for the session</text>
+  <text class="k" x="474" y="67" text-anchor="end">Airflow stock_nightly (22:30): starts each step, checks it, starts Claude</text>
 
   <!-- quotes job: every hour on weekdays, around the clock -->
   <rect class="run" x="75" y="143" width="6" height="6" rx="1" transform="rotate(45 78 146)"/>
@@ -1750,8 +1895,8 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
 
   <!-- site -->
   <rect class="run" x="525" y="126" width="10" height="10" rx="2" transform="rotate(45 530 131)"/>
-  <rect class="mute" x="594" y="126" width="10" height="10" rx="2" transform="rotate(45 599 131)"/>
-  <text class="s" x="515" y="135" text-anchor="end">site rebuilt by Airflow after the night, and on the session's commit</text>
+  <rect class="mute" x="645" y="126" width="10" height="10" rx="2" transform="rotate(45 650 131)"/>
+  <text class="s" x="515" y="135" text-anchor="end">site rebuilt by Airflow after the night, and again with the reports</text>
   <!-- pipeline audit: every 3 hours at :20 -->
   <rect class="mute" x="96" y="96" width="9" height="9" rx="2" transform="rotate(45 100.5 100.5)"/>
   <rect class="mute" x="372" y="96" width="9" height="9" rx="2" transform="rotate(45 376.5 100.5)"/>
@@ -1761,8 +1906,9 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
   <text class="k" x="1190" y="113" text-anchor="end">Pipeline audit, every 3 hours (grey diamonds)</text>
 </svg>
     </div>
-    <figcaption>Airflow starts every timed piece except the Claude session, which keeps its own
-    schedule, and the audit, which runs outside Airflow so it can tell when Airflow is down.</figcaption>
+    <figcaption>Airflow starts every timed piece, Claude's analysis included; only the audit runs
+    outside Airflow, so it can tell when Airflow is down. An analysis asked for between nights
+    (<code>stock_analysis</code>) is taken within 15 minutes.</figcaption>
   </figure>
 </section>
 
@@ -1775,13 +1921,14 @@ body { background: var(--p-bg); color: var(--p-fg); font: 15px/1.55 var(--p-sans
       <tr><td>Ingest job</td><td>Azure Container Apps Job <code>stock-ingest</code> (1.5 vCPU, 3 GiB, Consumption)</td><td>Airflow (<code>stock_nightly</code>), weekdays from 22:30 UTC: one run per step</td><td><code>python -m stock_analysis.db ingest</code></td></tr>
       <tr><td>Quotes job</td><td>Azure Container Apps Job <code>stock-quotes</code> (0.25 vCPU, 0.5 GiB, Consumption)</td><td>Airflow (<code>stock_quotes</code>), every hour on weekdays</td><td><code>python -m stock_analysis.db quotes</code>; every page with a price reads them through <code>GET /quotes</code> (<code>analysis/live.js</code>)</td></tr>
       <tr><td>Database</td><td>Azure Database for PostgreSQL <code>stock-db-bk</code>; Docker locally</td><td>Always on</td><td><code>src/stock_analysis/db/</code></td></tr>
-      <tr><td>Web API</td><td>Azure App Service <code>stock-api-bk</code> (F1, wakes on request)</td><td>An HTTPS request</td><td><code>api/app.py</code></td></tr>
+      <tr><td>Web API</td><td>Azure App Service <code>stock-api-bk</code> (F1, wakes on request)</td><td>An HTTPS request</td><td><code>api/app.py</code>, <code>api/operations.py</code> (the application Claude uses)</td></tr>
       <tr><td>Image build</td><td>GitHub Actions → GHCR</td><td>A push to <code>main</code> touching code or settings</td><td><code>.github/workflows/ingest-image.yml</code>, <code>Dockerfile</code></td></tr>
       <tr><td>Deployment</td><td>GitHub Actions → Azure (OpenID Connect, no stored password)</td><td>After each image build on <code>main</code>, or a push changing <code>api/</code>, the migrations or <code>deploy/airflow/</code></td><td><code>.github/workflows/deploy.yml</code>, <code>airflow-image.yml</code></td></tr>
       <tr><td>Site</td><td>GitHub Actions → GitHub Pages</td><td>A push to <code>main</code>, Airflow after each night, by hand</td><td><code>.github/workflows/pages.yml</code>, <code>analysis/site.py</code>, <code>analysis/explore.py</code></td></tr>
-      <tr><td>Nightly pipeline</td><td>Airflow 3 on a free Azure VM (B2ats v2), the UI as a Container App that scales to zero; Docker on the PC for development (<code>orchestration/</code>)</td><td>Always on: <code>stock_nightly</code> weekdays at 22:30 UTC, <code>stock_quotes</code> hourly</td><td><code>orchestration/dags/stock_nightly.py</code>, <code>python -m stock_analysis.pipeline</code></td></tr>
+      <tr><td>Nightly pipeline</td><td>Airflow 3 on a free Azure VM (B2ats v2), the UI as a Container App that scales to zero; Docker on the PC for development (<code>orchestration/</code>)</td><td>Always on: <code>stock_nightly</code> weekdays at 22:30 UTC, <code>stock_analysis</code> every 15 minutes, <code>stock_quotes</code> hourly</td><td><code>orchestration/dags/</code>, <code>orchestration/plugins/stock_orch/</code>, <code>python -m stock_analysis.pipeline</code></td></tr>
       <tr><td>Pipeline audit</td><td>GitHub Actions</td><td>Every 3 hours</td><td><code>.github/workflows/pipeline-watch.yml</code></td></tr>
-      <tr><td>Evening run</td><td>A scheduled Claude Code session</td><td>00:00 Italy time, Tuesday to Saturday</td><td><code>analysis/watchlist.py</code>, <code>docs/EVENING_RUN.md</code></td></tr>
+      <tr><td>Claude's analysis</td><td>A Claude Code routine, a fresh session each run, working only through the web API's operations</td><td>Airflow, after the night's checks or for a run request</td><td><code>claude/instructions/nightly_analysis.md</code>, <code>claude/client.py</code></td></tr>
+      <tr><td>Report job</td><td>Azure Container Apps Job <code>stock-report</code>; the PDFs in Blob storage</td><td>Airflow, after Claude submits: render, validate, email</td><td><code>python -m stock_analysis.report</code>, <code>Dockerfile.report</code></td></tr>
       <tr><td>Analyses by hand</td><td>Your PC or a Claude session</td><td>You</td><td><code>analysis/*.py</code>, <code>Data.open()</code></td></tr>
     </tbody>
   </table>

@@ -35,8 +35,8 @@ Every command takes `--target`. On Azure the job runs as `server-writer`.
 
    The members are the newest TradingView snapshot, one listing per company (the primary
    listing where it is a member, otherwise the member listing: BRK.B, BF.B, GM). The watch
-   list's stocks and peers (the database's `user_watchlist` and `user_watchlist_peer`, which
-   the evening run mirrors from `config/watchlist.toml`) and `extra_symbols` get the same
+   list's stocks and peers (the database's `user_watchlist` and `user_watchlist_peer`, edited
+   through the application) and `extra_symbols` get the same
    per-company tasks, in the index or not, and the market report's instruments
    (`config/market.toml`) a `yahoo_market` task each. A company that leaves all of these keeps
    its data, but its tasks become inactive. A new one gets its tasks and is fetched first.
@@ -61,14 +61,15 @@ Every command takes `--target`. On Azure the job runs as `server-writer`.
    days. A rate limit isn't a failure: the task stays due for the next run.
 5. **Build** the core layer, if anything new was stored ([`DATABASE.md`](DATABASE.md), "Build rules").
 6. **Coverage snapshot** of the day (`out_coverage_snapshot`).
-7. **Nightly analyses** (`nightly = true`; `stock_analysis.nightly`): everything the evening
-   run used to compute, done here so the scheduled Claude session only reads it and
+7. **Nightly analyses** (`nightly = true`; `stock_analysis.nightly`): everything Claude's
+   analysis and the reports read, computed here so the Claude session only reads it and
    interprets: the market screener (`out_screener_run`, `out_screener_result`), each
    watch-list stock's numbers (`out_stock_numbers`) and the market report's numbers
    (`out_market_numbers`). A failure here is recorded in the run's summary
    (`nightly_error`, or `screener_error` / `market_error` inside `nightly`) and makes the run
-   `partial`; the evening run then computes what is missing on the spot.
-   `python -m stock_analysis.db nightly` runs this step alone.
+   `partial`. Under Airflow this step is a run of its own (`db nightly`), and `check_nightly`
+   stops the night's analysis when something is missing. `python -m stock_analysis.db nightly`
+   runs this step alone.
 8. **Site.** It asks GitHub to rebuild the site (the Pages workflow, through `workflow_dispatch`),
    so the Data page shows the new coverage a few minutes later. This needs
    `GITHUB_DISPATCH_TOKEN`: a fine-grained personal access token for this repository only,

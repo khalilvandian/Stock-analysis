@@ -1,6 +1,6 @@
 # Metrics dictionary
 
-Generated from `config/metrics.toml` by `uv run python -m stock_analysis.metrics doc`; edit the TOML, not this file. docs/DECISIONS.md records the choices made.
+Generated from `config/metrics.toml` by `uv run python -m claude metrics doc`; edit the TOML, not this file. docs/DECISIONS.md records the choices made.
 
 Worked examples are Boston Scientific (BSX) unless they say otherwise. Yahoo figures (sector.py, peer screen) are as of the 2026-10-26 close; TradingView figures (Stage 1) as of 2026-10-27; adjusted EPS and P/E history from the 2026-10-27 20:55 watch-list run. Booking (BKNG) is used where BSX can't show a case (net cash, negative equity).
 
@@ -298,7 +298,7 @@ Earnings before interest, tax, depreciation and amortization: operating cash ear
 - **Used in:** absolute values; net debt / EBITDA; interest cover; EV / EBITDA
 - **Example (BSX, 2026-09-30):** $5.64bn = Yahoo; TradingView 5.991
 - **Vector:** context
-- **Note:** Yahoo and TradingView differ by how they treat one-offs (BSX: 5.64 vs 5.99).
+- **Note:** Yahoo and TradingView differ by how they treat one-offs (BSX: 5.64 vs 5.99). For Netflix, Yahoo and TradingView add back content amortization ($17bn TTM), which Netflix pays in operating cash flow: $36.5bn instead of about $15.9bn (report 15). The SEC history uses ordinary D&A only.
 
 <a id="net-income"></a>
 #### Net income (`net_income`)
@@ -373,7 +373,7 @@ EPS without amortization of acquired intangibles and one-offs, on the same basis
 - **Used in:** watch list: own-history P/E and entry price; screener Stage 2 (top stocks)
 - **Example (BSX, 2026-09-30):** $3.21 = sum of the last 4 reported quarters
 - **Vector:** core
-- **Note:** Company-defined, so not identical across companies. One-offs Yahoo still includes are fixed by hand in config/watchlist.toml (NFLX).
+- **Note:** Company-defined, so not identical across companies. One-offs Yahoo still includes can be corrected per quarter in user_eps_override.
 
 <a id="eps-fwd"></a>
 #### Forward EPS (`eps_fwd`)
@@ -1184,7 +1184,7 @@ The price at which the stock reaches Babak's target multiple.
 - **Used in:** watch list
 - **Example (BSX, 2026-10-27):** $41.73 = 13 x 3.21
 - **Vector:** derived
-- **Note:** Depends on a chosen target, so it belongs to the decision, not the vector.
+- **Note:** Depends on a chosen target, so it belongs to the decision, not the vector. Blank for a stock without a target (target_pe is optional since 2026-11-12).
 
 <a id="price-vs-cheap"></a>
 #### Price against own cheap price (`price_vs_cheap`)

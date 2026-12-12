@@ -10,12 +10,12 @@
 
 universe = "SP:SPX"
 market = "america"             # TradingView market the constituents are read from
-# Fetched like the index members besides the watch list's stocks and peers (which come from
-# the database's copy of config/watchlist.toml): companies an analysis follows that are in
+# Fetched like the index members besides the watch list's stocks and peers (which are
+# in the database): companies an analysis follows that are in
 # neither (a peer group for a report, say).
 extra_symbols = []
 max_minutes = 150              # stop starting new tasks after this long
-# After the build and the coverage snapshot, compute what the evening run reads: the market
+# After the build and the coverage snapshot, compute what Claude's analysis reads: the market
 # screener, the watch list's numbers and the market report's (stock_analysis.nightly).
 nightly = true
 prices_from = "2015-12-01"     # a month before core starts, for the dividend adjustment

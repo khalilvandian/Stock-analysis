@@ -6,7 +6,7 @@ quotes fetches the last price of every company in the index (TradingView, one re
 minutes delayed) into raw_tv_quote; the hourly job stock-quotes runs it (ingest/quotes.py).
 --symbols A,B fetches only those (a sample).
 
-nightly computes what the evening run reads (stock_analysis.nightly); the ingest runs it after
+nightly computes what Claude's analysis reads (stock_analysis.nightly); the ingest runs it after
 its build when `nightly = true` in config/ingest.toml.
 
 push sends what this PC ingested (kept SEC payloads, imported data-set files) to --target

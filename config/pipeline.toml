@@ -27,6 +27,16 @@ commit_prefix = "Watch list analyses"
 pages_workflow = "pages.yml"
 wait_hours = 5.0
 
+[analysis]
+# Claude's analysis (issue #60, docs/ORCHESTRATION.md): Airflow opens the run, starts the
+# Claude routine (CLAUDE_ROUTINE_URL, CLAUDE_ROUTINE_TOKEN in the environment), and waits
+# for Claude to submit it through the application, checking every `poll_minutes`. After
+# `wait_hours` the wait fails. The audit fails when a run request (ops_run_request) waited
+# longer than `request_max_wait_hours`: the stock_analysis DAG takes them every 15 minutes.
+wait_hours = 4.0
+poll_minutes = 5
+request_max_wait_hours = 1.0
+
 [quotes]
 # The hourly quotes job (stock-quotes, 5 minutes past each hour on weekdays). A run with
 # unchanged prices stores nothing, so the newest stored fetch is when a price last moved:
