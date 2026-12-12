@@ -1,5 +1,11 @@
 # The evening run
 
+> **Replaced (issue #60).** Airflow now starts Claude's analysis after each night's checks;
+> Claude follows `claude/instructions/nightly_analysis.md` and works only through the
+> application, and Airflow renders, checks and emails the reports
+> ([`ORCHESTRATION.md`](ORCHESTRATION.md)). This page describes the old scheduled session and
+> is removed in the clean-up.
+
 Every weekday evening (Monday to Friday) at 21:00 Italy time a scheduled Claude session runs these steps on `main`.
 Babak approved committing the results straight to `main` (no pull request each night).
 

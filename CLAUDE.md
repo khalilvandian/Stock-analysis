@@ -22,8 +22,8 @@ Python 3.11+ project managed with `uv`. Source in `src/stock_analysis/`, tests i
   Docker on this machine (`docker compose up -d --wait`, data in the `stock-db` volume, never
   committed), `server` = Azure Database for PostgreSQL `stock-db-bk` (Azure for Students;
   `allow-my-ip` when the home IP changes); passwords only from .env (`STOCK_DB_PASSWORD`,
-  `STOCK_SERVER_DB_PASSWORD`). Raw, core, user (watch list, mirrored from
-  `config/watchlist.toml`) and out layers through SQLAlchemy; schema and rules in
+  `STOCK_SERVER_DB_PASSWORD`). Raw, core, user (watch list, report
+  recipients, edited through the application) and out layers through SQLAlchemy; schema and rules in
   `docs/DATABASE.md`, items in `config/db_items.toml`. `uv run python -m stock_analysis.db
   build`, then `check` (each takes `--target`; `ping` diagnoses a connection). The ingest job
   (issue #18, `docs/INGEST.md`) fills it on a schedule: `db ingest` (TradingView, SEC, Yahoo,
@@ -38,11 +38,13 @@ Python 3.11+ project managed with `uv`. Source in `src/stock_analysis/`, tests i
   database directly; in cloud sessions it goes through the web API (`api/`,
   https://stock-api-bk.azurewebsites.net, used when `STOCK_API_URL` is set). Prices are the
   latest close the ingest stored, not live quotes.
-- Orchestration (issue #30, `docs/ORCHESTRATION.md`): Airflow 3 runs every timed piece as
-  a task. `stock_nightly` (22:30 UTC on weekdays) starts the `stock-ingest` job for the fetch,
-  build, quality check, coverage and nightly analyses, checks each one, sets the ready
-  marker (`python -m stock_analysis.pipeline marker`), rebuilds the site and waits for the
-  Claude session's commit; `stock_quotes` (hourly, weekdays) starts the quotes job. The jobs
+- Orchestration (issues #30, #60, `docs/ORCHESTRATION.md`): Airflow 3 runs every timed piece
+  as a task. `stock_nightly` (22:30 UTC on weekdays) starts the `stock-ingest` job for the
+  fetch, build, quality check, coverage and nightly analyses, checks each one and rebuilds the
+  site; then (not after an NYSE holiday) it starts Claude's analysis, waits for Claude to
+  submit it, and runs the `stock-report` job to render, validate and email the reports.
+  `stock_analysis` (every 15 minutes) does the same for a run request; `stock_quotes`
+  (hourly, weekdays) starts the quotes job. The jobs
   have no schedule of their own and there is no fallback cron. Every step is logged in
   `ops_pipeline_run` and `ops_pipeline_step`, and failures are emailed through Brevo.
   Developed locally in Docker (`orchestration/compose.yaml`); production is Azure: a free VM
@@ -103,30 +105,29 @@ there and regenerate `docs/METRICS.md` with `uv run python -m claude metrics doc
 (`tests/test_metrics.py` fails if the doc is stale). `claude.tools.metrics.build_vectors`
 builds a per-stock vector from any chosen set.
 
-## Watch list and the evening run
+## Watch list and Claude's analysis
 
-The watch list is `config/watchlist.toml` (symbol, sector peers, target P/E, one-off EPS
-corrections). Every weekday evening (Monday to Friday) at 21:00 Italy time a scheduled session follows
-`docs/EVENING_RUN.md`. **The session only interprets**: every number is computed on the
-server after each night's ingest (`stock_analysis.nightly`, `db nightly`: the screener, each
-watch-list stock's numbers, the market report's numbers, stored in `out_screener_*`,
-`out_stock_numbers`, `out_market_numbers`). The session reads them, updates Claude's notes
-(`analyses/<SYMBOL>/notes.md`, `analyses/market/notes.md`, `analyses/summaries/notes.md`),
-runs `uv run python analysis/watchlist.py` (which renders the PDFs from the stored numbers
-and the notes, and computes on the spot only a stock whose numbers are missing or whose
-watch-list settings changed), checks the outputs with `analysis/validate.py`, commits the
-dated PDFs and notes to `main` and emails Babak. It records its runs and notes in the
-database. When Babak asks to change the watch list or who gets the report email, use the application
-(`uv run python -m claude app watchlist-set | recipient-add | recipient-remove ...`,
-every command in `claude/client.py`): it checks and logs the change. Never write an
-email address into the repository. Work that needs no judgement belongs in the nightly analyses, not in the session.
-Every run is kept: `analyses/<SYMBOL>/YYYY-MM-DD_HHMM.pdf` plus a dated list in each
-stock folder's `README.md`, rebuilt from `out_watchlist_run` (market reports and summaries are listed in
-`analyses/README.md`). Call it a list of dated analyses, not an archive. The public page of all dated analyses is
-https://khalilvandian.github.io/Stock-analysis/, built by `analysis/site.py` and published by
-`.github/workflows/pages.yml` on every push to `main` that changes `analyses/` or the site
-script, and by Airflow after each night's build. Adjusted EPS for
-the own-history P/E is Yahoo's reported quarterly EPS (split-adjusted).
+The watch list lives in the database (`user_watchlist`: symbol, sector peers, target P/E if
+any). Every weekday night Airflow starts Claude's analysis (issue #60, `docs/ORCHESTRATION.md`)
+once the night's data is checked: a fresh session of the routine follows
+`claude/instructions/nightly_analysis.md`. **Claude only interprets, and only through the
+application** (`uv run python -m claude app ...`, `claude/client.py`, the web API's
+operations): every number is computed on the server after each night's ingest
+(`stock_analysis.nightly`, `db nightly`: the screener, each watch-list stock's numbers, the
+market report's numbers, stored in `out_screener_*`, `out_stock_numbers`,
+`out_market_numbers`). It reads the standing guide (`app guide`), the numbers and the earlier
+analyses, saves one analysis per subject (market, each stock, summaries; EPS one-offs as
+corrections shown in the report, never in the stored figures) and submits the run. It
+commits nothing and sends nothing: Airflow then runs `python -m stock_analysis.report`
+(render the PDFs into Blob storage, validate, email each person on the list) and rebuilds the
+site. An extra run is asked for with `app request`. When Babak asks to change the watch list
+or who gets the report email, use the application (`app watchlist-set | recipient-add |
+recipient-remove ...`): it checks and logs the change. Never write an email address into the
+repository. Work that needs no judgement belongs in the nightly analyses, not in Claude's run.
+The public page of all dated analyses is https://khalilvandian.github.io/Stock-analysis/,
+built by `analysis/site.py` from the database and the PDFs in Blob storage, published by
+`.github/workflows/pages.yml` and by Airflow after each night. Adjusted EPS for the
+own-history P/E is Yahoo's reported quarterly EPS (split-adjusted).
 
 ## Reports
 
