@@ -9,15 +9,15 @@ the repository root. Each `uv run` uses the project's locked environment.
 
 1. Use the **Market analysis** cloud environment (or create one).
 2. Set the environment variables in its settings, never in the repository:
-   `SEC_USER_AGENT` (recommended), `BREVO_API_KEY`, `WATCHLIST_EMAIL_FROM` and
-   `WATCHLIST_EMAIL_TO` (for the evening email), `STOCK_API_URL` (the web API; the
-   environment's network secret attaches its key).
+   `SEC_USER_AGENT` (recommended) and `STOCK_API_URL` (the web API; the environment's
+   network secret attaches its key). The email is sent by the report job, not by a session.
 3. Allow the network hosts: `stock-api-bk.azurewebsites.net` (the database, through the web
-   API), `api.brevo.com`, `pypi.org`, `files.pythonhosted.org`. The market data sources are
+   API), `pypi.org`, `files.pythonhosted.org`. The market data sources are
    only needed by the ingest job, which runs on Azure.
 4. Start a session on the repository. The SessionStart hook
    (`.claude/hooks/session-start.sh`) runs `uv sync` and puts `.venv/bin` on the `PATH`.
-5. The PDFs need Chrome or Chromium. `watchlist.chrome()` looks at `CHROME_PATH`, then
+5. Rendering PDFs by hand needs Chrome or Chromium (the report job's image has it).
+   `stock_analysis.report.render.chrome()` looks at `CHROME_PATH`, then
    `/opt/pw-browsers/chromium-*`, then `chromium`, `chromium-browser`, `google-chrome` on the
    `PATH`.
 
@@ -67,8 +67,8 @@ this order.
    Yahoo can count stakes and acquisitions as capex.
 2. **History.** The yearly absolute values from SEC filings (Yahoo where SEC has no figure),
    per share on today's basis: `uv run python -m claude absolute --history BSX`. For a
-   watch-list stock, `uv run python analysis/watchlist.py BSX --numbers` prints the key
-   numbers without writing anything.
+   watch-list stock, `uv run python -m claude app numbers GOOGL` prints the numbers the
+   nightly analyses stored.
 3. **Ratios.** Net debt / EBITDA, interest cover, cash / short-term debt, cash / long-term
    debt, revenue and EPS growth (average and median of yearly rates), net margin, P/E and
    EV / EBITDA against the peer median, forward against trailing P/E, price against the
@@ -191,64 +191,46 @@ uv run python -m claude metrics vector --source stage1 --set stage1 \
 set, a group, a vector status or `all`; `--standardize` turns each metric into 0-100
 percentiles (or z-scores) within the stocks given, with lower-is-better metrics reversed.
 
-## 7. The evening run
+## 7. Claude's analysis run
 
-[`EVENING_RUN.md`](EVENING_RUN.md) is the checklist the scheduled session follows at 21:00
-Europe/Rome. What happens, in order:
+Every weekday night Airflow starts it once the night's data is checked
+([`ANALYSIS_RUN.md`](ANALYSIS_RUN.md); the tasks in [`ORCHESTRATION.md`](ORCHESTRATION.md)).
+What happens, in order:
 
-1. **Set up.** `uv sync`, check out `main`, pull.
-2. **Read the numbers.** `uv run python analysis/watchlist.py --numbers` and
-   `uv run python analysis/market.py --numbers` print the figures the nightly analyses
-   stored after the ingest (the market numbers include the screener's top names).
-3. **Research and write Claude's notes** (`Updated:` and every section's
-   `<!-- reviewed DATE -->` set to the run's date): each stock's `notes.md` (search the
-   news; Today says what the stock did and what it means; dated, sourced News; after
-   earnings update the verdict, the entry price and any `eps_override`),
-   `analyses/market/notes.md` (what happened, why, what it means, the screener's names,
-   sources), `analyses/summaries/notes.md`. Details in `docs/EVENING_RUN.md`.
-4. **Build.** `uv run python analysis/watchlist.py`. In order:
-   0. Check the notes with `stock_analysis.notes_check`; with any failure nothing is built
-      (`--allow-stale-notes` overrides it).
-   1. Copy `config/watchlist.toml` to the database if it changed (the ingest and the
-      nightly analyses read the stocks and peers from there) and save the notes that changed
-      (`out_note`). Read each stock's stored numbers (`out_stock_numbers`); a stock with none
-      since the last build, or whose settings changed since, is computed now.
-   2. `--screener` only: rerun the market screener (the nightly analyses already ran it).
-   3. Build the market report from the stored market numbers (`out_market_numbers`, or
-      computed now if none since the last build): indices, sectors, breadth, then the
-      screener's Stage 1 pass counts and its top 3 cheap or close-to-cheap stocks per sector.
-      Records the run in `out_market_run`. If it fails, the stocks are still built.
-   4. One PDF per stock, the run recorded in `out_watchlist_run`, its `README.md` rebuilt
-      from the recorded runs.
-   5. The watch-list summary PDF, `analyses/README.md` rebuilt.
-   6. The email body (`.cache/watchlist/email.html`) and `.cache/watchlist/last_run.json`.
-5. **Check.** `uv run python analysis/validate.py` (the outputs are complete and
-   consistent; a FAIL goes in the email; `--verbose` lists the rows behind each WARN), then
-   `uv run ruff check . && uv run ruff format --check . && uv run pytest`.
-6. **Save.** Commit `analyses/` and any config or notes changes to `main` and push. The
-   push starts the Pages workflow; the site reads the runs and the screener from the
-   database.
-7. **Email.** `uv run python analysis/send_email.py` (recipients from `WATCHLIST_EMAIL_TO`, or
-   `--to`). If Brevo is missing a setting or refuses, no email is sent: say so in the thread.
+1. **Numbers.** The `nightly` step (`db nightly`) stores the screener's run, each watch-list
+   stock's numbers and the market report's numbers; `check_nightly` and `check_prices` check
+   them.
+2. **Start.** `start_claude` opens the analysis run (`out_analysis_run`: the market, each
+   stock, the summaries) and fires the Claude routine with the run key and the trading day.
+3. **Analysis.** A fresh Claude session follows
+   [`claude/instructions/nightly_analysis.md`](../claude/instructions/nightly_analysis.md):
+   it reads the standing guide, each subject's numbers and earlier analyses, researches the
+   session and the news, saves one analysis per subject and submits the run, all through the
+   application ([`APPLICATION.md`](APPLICATION.md)), which checks every section.
+4. **Reports.** The `stock-report` job renders the PDFs into Blob storage and records the
+   runs (`render`), checks them (`validate`) and emails everyone on the list (`email`).
+5. **Check and publish.** `check_report` alerts Babak if anything failed behind the email;
+   `publish_reports` rebuilds the site.
 
-If a step fails, still commit what was built and say in the email what failed.
+Nothing is committed. An extra run, for some subjects or all, is asked for with
+`uv run python -m claude app request analysis|recompute [SUBJECT ...] --reason "..."`;
+the `stock_analysis` DAG runs it within 15 minutes.
 
-Useful variants:
+By hand, for a run Claude submitted:
 
 ```bash
-uv run python analysis/watchlist.py BSX NFLX         # selected stocks only (no market report)
-uv run python analysis/watchlist.py --no-market      # skip the market report and the screener
-uv run python analysis/watchlist.py --screener       # rerun the screener first
-uv run python analysis/watchlist.py --recompute      # compute every stock now, not the stored numbers
-uv run python -m stock_analysis.db nightly           # the nightly analyses by hand (after an ingest)
-uv run python analysis/market.py                     # the market PDF alone
+uv run python -m claude app run "RUN_KEY"                    # subjects, saved, missing
+uv run python -m stock_analysis.report render RUN_KEY        # PDFs into STOCK_REPORTS_URL, else .cache/reports
+uv run python -m stock_analysis.report validate RUN_KEY
+uv run python -m stock_analysis.db nightly                   # the nightly analyses (after an ingest)
 ```
 
 ## 8. Publishing the site
 
-Automatic: a push to `main` that touches `analyses/`, `analysis/site.py` or the workflow,
-the end of an ingest run and a daily schedule run `.github/workflows/pages.yml`, which runs `python analysis/site.py
-_site` and deploys `_site/` to GitHub Pages. To run it by hand: GitHub, Actions, "Publish
+Automatic: Airflow (after each night's numbers and after its reports) and a push to `main`
+that touches the site's code or the workflow run `.github/workflows/pages.yml`, which copies
+the PDFs from Blob storage, runs `python analysis/site.py _site` and deploys `_site/` to
+GitHub Pages. To run it by hand: GitHub, Actions, "Publish
 analyses page", Run workflow. To preview locally:
 
 ```bash
@@ -257,7 +239,8 @@ python -m http.server -d _site 8000     # then open http://localhost:8000/
 ```
 
 `site.py` uses the standard library only, so the workflow needs no install step. It reads
-the PDFs and notes from `analyses/` and everything else (the recorded runs, the screener run,
+the PDFs from `STOCK_REPORTS_DIR` (where the workflow copied them; default `.cache/reports`)
+and everything else (Claude's analyses, the recorded runs, the screener run,
 the coverage, the ticker explorer's data from `analysis/explore.py`) from the database: the
 web API when `STOCK_API_URL` and `STOCK_API_KEY` are set (the workflow), else
 `stock_analysis.data`. Without a database those pages say there is no data;
@@ -269,15 +252,16 @@ returns more than the API's 50,000 rows.
 
 ## 9. Sending the email
 
+The report job's `email` step sends each submitted run, once per person, to everyone on the
+list in the database ([`APPLICATION.md`](APPLICATION.md), "Who gets the report email"). By
+hand, for a run already rendered (only those without a mark get it):
+
 ```bash
-uv run python analysis/send_email.py                 # to WATCHLIST_EMAIL_TO
-uv run python analysis/send_email.py --test          # subject and body marked as a test
+uv run python -m claude app recipients                      # who is on the list
+uv run python -m stock_analysis.report email RUN_KEY         # needs BREVO_API_KEY, WATCHLIST_EMAIL_FROM
 ```
 
-It reads `.cache/watchlist/last_run.json`, so it always sends the last run built in the same
-container. It needs `BREVO_API_KEY` and `WATCHLIST_EMAIL_FROM`; the recipient is Babak, set in
-`WATCHLIST_EMAIL_TO` (or passed with `--to`; at most 5 addresses). Never send it through
-Babak's own Gmail.
+Never send it through Babak's own Gmail, and never write an address into the repository.
 
 ## 10. Writing a report
 
@@ -296,25 +280,21 @@ Babak's own Gmail.
 
 ## 11. Adding a stock to the watch list
 
-1. Run the single-stock analysis (section 4) and write its report.
-2. Add a block to `config/watchlist.toml`:
+When Babak asks for it:
 
-   ```toml
-   [[stock]]
-   symbol = "XYZ"
-   peers = ["AAA", "BBB", "CCC"]
-   target_pe = 15
-   target_note = "Proposed YYYY-MM-DD (report NN), not yet confirmed by Babak: ..."
+1. Run the single-stock analysis (section 4) and write its report.
+2. Add it through the application, with the reason:
+
+   ```bash
+   uv run python -m claude app watchlist-set XYZ --peers AAA BBB CCC --reason "Babak, YYYY-MM-DD: ..."
    ```
 
-3. Write `analyses/XYZ/notes.md` with an `Updated:` line and the sections `## Verdict`,
-   `## Summary`, `## Business`, `## Risks`, `## News`, `## What to watch`. If it is missing,
-   the evening session (Claude, not the code) writes a short first analysis; the PDF shows
-   "Not written yet" for any missing section.
-4. Check: `uv run python analysis/watchlist.py XYZ --numbers` and `uv run pytest
-   tests/test_watchlist.py`.
-5. Commit to `main`. The next evening run includes it. To drop a stock, delete its block; its
-   dated analyses stay.
+   A target P/E (`--target-pe`) only when Babak gives one; without it the P/E is compared
+   with the stock's own history. `--stakes` sets equity stakes per share.
+3. If the database lacks it, the answer warns: the next ingest fetches it, and the night
+   after that its numbers exist. Its first analysis is written by the next run that has them.
+4. `app watchlist-history XYZ` shows the change; `app watchlist-undo CHANGE_ID` takes it back.
+   To drop a stock: `app watchlist-remove XYZ --reason "..."`; its dated analyses stay.
 
 ## 12. Changing screener rules
 

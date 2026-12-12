@@ -8,15 +8,16 @@ policy. The step-by-step processes are in [`PROCESSES.md`](PROCESSES.md).
 | Task | Command |
 |---|---|
 | Install or update the environment | `uv sync` |
-| Everything the evening run builds | `uv run python analysis/watchlist.py` |
-| Key numbers only, nothing written | `uv run python analysis/watchlist.py --numbers` |
+| A stock's or the market's stored numbers | `uv run python -m claude app numbers GOOGL` (or `market`) |
+| An extra analysis (Airflow runs it within 15 minutes) | `uv run python -m claude app request analysis [SUBJECT ...] --reason "..."` |
+| The watch list, who gets the email, the guide | `uv run python -m claude app watchlist` / `recipients` / `guide` ([`APPLICATION.md`](APPLICATION.md)) |
 | Market screener | `uv run python -m stock_analysis.screener` |
 | The nightly analyses (screener, watch list and market numbers) | `uv run python -m stock_analysis.db nightly` |
-| Market report alone | `uv run python analysis/market.py` |
-| Check the run's outputs | `uv run python analysis/validate.py [--verbose] [--strict]` |
+| A run's reports by hand (PDFs into `STOCK_REPORTS_URL`, else `.cache/reports`) | `uv run python -m stock_analysis.report render RUN_KEY` |
+| Check a run's reports | `uv run python -m stock_analysis.report validate RUN_KEY` |
 | Build the site locally | `python analysis/site.py _site` |
 | Export the ticker explorer's data | `uv run python analysis/explore.py OUT_DIR [--symbols NVDA,NEE]` |
-| Send the last run's email | `uv run python analysis/send_email.py` |
+| Email a run's reports (only to those who haven't had it) | `uv run python -m stock_analysis.report email RUN_KEY` |
 | Absolute values of any company | `uv run python -m claude absolute [--history] TICKERS` |
 | How fresh the database is | `uv run python -c "from stock_analysis.data import Data; print(Data.open().status())"` |
 | Regenerate the metrics doc | `uv run python -m claude metrics doc` |
@@ -24,23 +25,25 @@ policy. The step-by-step processes are in [`PROCESSES.md`](PROCESSES.md).
 
 ### Caches
 
-There are none to manage: every number is in the database, refreshed by the ingest job.
-`.cache/watchlist/email.html` and `last_run.json` hand the last run's email to
-`send_email.py` and are never needed by hand.
+There are none to manage: every number is in the database, refreshed by the ingest job, and
+the PDFs are in Blob storage. A run rendered on a PC without `STOCK_REPORTS_URL` writes its
+PDFs to `.cache/reports` (not committed).
 
 ### Where to change things
 
 | To change | Edit | Then |
 |---|---|---|
-| A watch-list stock, peer group, target P/E or EPS correction | `config/watchlist.toml` | `uv run pytest tests/test_watchlist.py` |
-| Claude's verdict, summary, risks, news | `analyses/<SYMBOL>/notes.md`, `analyses/market/notes.md`, `analyses/summaries/notes.md` | Next run copies them into the PDFs and the site |
+| A watch-list stock, peer group, target P/E or stakes | `uv run python -m claude app watchlist-set SYMBOL --reason "..." [...]` (or `watchlist-remove`, `watchlist-undo`) | The next night's numbers and analysis use it; a new stock is fetched by the next ingest |
+| Who gets the report email | `uv run python -m claude app recipient-add EMAIL --reason "..."` (or `recipient-remove`) | The next run's email |
+| Claude's verdict, summary, risks, news | Written by Claude's analysis every night; for an extra one, `app request analysis SUBJECT --reason "..."` | Airflow renders, emails and publishes it |
+| What every run must know (Babak's preferences, valuation methods, past mistakes) | The standing guide: `app guide` > edit > `app guide-set FILE.md --reason "..."` | The next run reads it |
 | A screener threshold, rule set, category test or universe | `config/screeners.toml` | `PROCESSES.md` section 12 |
 | The absolute values list | `config/absolute_values.toml` | `PROCESSES.md` section 13 |
 | A metric | `config/metrics.toml` | Regenerate `docs/METRICS.md` |
 | The market report's indices, sector ETFs and other instruments | `config/market.toml` (Yahoo symbols and labels) | The next ingest fetches a new one (`yahoo_market`) |
 | A company the database should follow besides the S&P 500 and the watch list | `extra_symbols` in `config/ingest.toml` | The next ingest fetches it |
-| The evening steps | `docs/EVENING_RUN.md` | The scheduled session reads it every evening |
-| Run time | The scheduled task in Claude Code (not in the repository); `timezone` in `config/watchlist.toml` for file names | |
+| The analysis session's steps | `claude/instructions/nightly_analysis.md` | The next run reads it from `main` |
+| Run times | The DAGs' schedules in `orchestration/dags/` ([`ORCHESTRATION.md`](ORCHESTRATION.md)); `TIMEZONE` in `stock_analysis/watchlist.py` for the PDFs' names | Merge to `main` |
 
 ## Deployment
 
@@ -50,6 +53,7 @@ Everything on `main` deploys itself through GitHub Actions; nothing is deployed 
 |---|---|---|
 | `ingest-image.yml` | A push to `main` changing `src/`, `config/` or the dependencies | The jobs' image `stock-analysis-ingest`; each job run pulls the newest |
 | `airflow-image.yml` | A push changing `orchestration/`, `stock_analysis.pipeline` or `config/` | The Airflow image `stock-airflow` |
+| `report-image.yml` | A push changing `src/`, `config/`, the dependencies or `Dockerfile.report` | The report job's image `stock-report` (with Chromium); each job run pulls the newest |
 | `deploy.yml` | After either build, or a push changing `api/`, the migrations or `deploy/airflow/` | The migrations (as the server's admin, through a firewall rule for the runner, removed at the end), the web API, a new revision of the Airflow UI app, and Airflow on the VM (through Azure's run-command: the compose file, the new image, the metadata schema, a restart) |
 | `pages.yml` | A push changing the site, or Airflow's `publish_site` | The public site |
 
@@ -63,14 +67,15 @@ deploys nothing.
 
 Creating the pieces the first time stays by hand, once: `deploy\ingest-job.ps1`,
 `deploy\quotes-job.ps1` and `deploy\airflow.ps1` ([`ORCHESTRATION.md`](ORCHESTRATION.md),
-"Going live").
+"Going live"), and `deploy\report-job.ps1` ([`ANALYSIS_RUN.md`](ANALYSIS_RUN.md), "The
+switch").
 
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | A PDF or the email shows yesterday's (or older) prices | The scripts read the database, which the ingest fills after the US close; an older date means the night's ingest failed | Check `ops_run` and the job's log; the next run catches up |
-| `RuntimeError: X is not in the database yet` from the evening run | A stock just added to the watch list: the ingest fetches it on its next run | Wait for the night's ingest (or run `db ingest` for it) |
+| `RuntimeError: X is not in the database yet` from `db nightly` | A stock just added to the watch list: the ingest fetches it on its next run | Wait for the night's ingest (or run `db ingest` for it) |
 | `The TradingView snapshot ... lacks [...]` from the screener | The snapshot predates a field added to `tradingview.SCREENER_FIELDS` | The next ingest stores it; meanwhile the market report uses the last screener run |
 | Yahoo: `401 Invalid Crumb`, `Unauthorized`, empty frames, or "No price data" | yfinance's cookie and crumb handshake failed, or Yahoo changed its interface | Make sure `fc.yahoo.com`, `query1` and `query2.finance.yahoo.com` are allowed; retry; update yfinance (`uv lock --upgrade-package yfinance && uv sync`) and run the tests |
 | Yahoo: `Too Many Requests` or `YFRateLimitError` in the ingest | Heavy use | The group stops for the run and the tasks stay due; the next run goes on |
@@ -79,15 +84,16 @@ Creating the pieces the first time stays by hand, once: `deploy\ingest-job.ps1`,
 | TradingView: HTTP 400, or a column of blanks | The unofficial endpoint renamed or dropped a field | Find the field on tradingview.com/screener, update `tradingview.SCREENER_FIELDS` (and `stage2.NEEDS`, `screen_common.USD_FIELDS`, `config/metrics.toml` sources if used there), run `uv run pytest tests/test_screener.py` |
 | TradingView: far fewer companies than expected | Index code or filters changed, or one market failed | Check `[universe]` in `config/screeners.toml`; rerun with `--refresh` |
 | Stage 2: "Stage 1 output lacks [...]" | A column Stage 2 needs isn't in the TradingView snapshot | Add the field to `tradingview.SCREENER_FIELDS`; the next ingest stores it |
-| The evening run says "Computed now" for every stock | The nightly analyses didn't run after the last build (`nightly` in `config/ingest.toml`, or `nightly_error` in the run's summary in `ops_run`) | Check the job's log; `uv run python -m stock_analysis.db nightly --target server-writer` runs them by hand |
-| `validate.py` reports FAIL | An output is broken (a missing PDF, an inconsistent screener row, a broken identity) | Read the check's detail (`--verbose` for WARN rows), fix the cause, rebuild; if it can't be fixed tonight, say so in the email |
-| Market report says the screener's data is older than the prices | The night's screener failed (`screener_error` in the nightly summary); the report used the last run | Fix the cause; `uv run python analysis/watchlist.py --screener` reruns it |
+| `check_nightly` fails: numbers missing for a stock or the market | The nightly analyses failed in part (the `nightly` task's log) | Fix the cause; `uv run python -m stock_analysis.db nightly --target server-writer` runs them by hand, or clear `nightly` in Airflow |
+| Claude didn't submit, or an analysis was refused | See [`ANALYSIS_RUN.md`](ANALYSIS_RUN.md), "When something goes wrong" | Open the session's address from the alert |
+| The application answers 401 or 403 | Missing or wrong key; or the nightly key on a route it doesn't have (the recipients, the general SQL) | Check `STOCK_API_KEY` / `NIGHTLY_API_KEY` in `.env`, on `stock-api-bk`, and in the cloud environment's network secret |
+| The `validate` step reports FAIL | A report or the data behind it is broken (a missing PDF, an inconsistent screener row, a broken identity) | Read the step's log; fix the cause; clear `render` and the tasks after it |
+| Market report says the screener's data is older than the prices | The night's screener failed (`screener_error` in the nightly summary); the report used the last run | Fix the cause; `db nightly` reruns it |
 | `RuntimeError: No Chrome or Chromium found` | No browser for the PDFs | Set `CHROME_PATH`, or install Chromium |
-| Brevo: 401 "Key not found" or "unauthorized" | Wrong or missing `BREVO_API_KEY` | Check the key in the cloud environment settings |
-| Brevo: 401 "unrecognised IP address" | Brevo's "authorized IPs" blocking; the cloud environment's IP changes | In Brevo, Security, Authorized IPs: turn the blocking off |
+| Brevo: 401 "Key not found" or "unauthorized" | Wrong or missing `BREVO_API_KEY` | Check the key in `.env` and rerun `deploy\report-job.ps1` |
+| Brevo: 401 "unrecognised IP address" | Brevo's "authorized IPs" blocking; the job's IP changes | In Brevo, Security, Authorized IPs: turn the blocking off |
 | Brevo: 400 about the sender | `WATCHLIST_EMAIL_FROM` is not a verified sender | Verify the sender in Brevo, or fix the setting (`Name <address>`) |
-| `No recipient: set WATCHLIST_EMAIL_TO or pass --to` | Recipient setting missing | Set `WATCHLIST_EMAIL_TO` in the cloud environment |
-| Email links go to GitHub, not the site | `WATCHLIST_BRANCH` is set to a branch other than `main` | Unset it for evening runs on `main` |
+| `No recipient: add one with python -m claude app recipient-add` | Nobody on the email list | `app recipient-add EMAIL --reason "..."`, then clear `email` |
 | Pages workflow fails at deploy, or the site is not updated | Pages is not set to deploy from Actions, or the push didn't touch the workflow's paths | GitHub, Settings, Pages, Build and deployment, Source: **GitHub Actions** (one time). Run the workflow by hand from the Actions tab |
 | `uv sync` or downloads fail with "certificate verify failed" | A TLS-inspecting proxy in the cloud environment | Use the system trust store: `UV_SYSTEM_CERTS=true` (older uv: `UV_NATIVE_TLS=true`, now deprecated), or point `SSL_CERT_FILE` (and `REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE` for requests and yfinance's curl backend) at the proxy's CA bundle. Never turn verification off |
 | Ingest: `skipped`, "another ingest is running" | A run holds the database lock (an overrun, or a second copy started by hand) | Wait for it; `ops_run` shows it. A run killed part-way is marked `failed` by the next one |
@@ -109,8 +115,9 @@ Creating the pieces the first time stays by hand, once: `deploy\ingest-job.ps1`,
 - **Tests guard the contracts between parts:** configured absolute values exist in the
   rows (`test_absolute.py`); every metric is complete and `docs/METRICS.md` is up to
   date (`test_metrics.py`); every configured screener rule is known and Stage 2 refuses
-  Stage 1 output without its columns (`test_screener.py`); the watch list has what each
-  stock needs and dated PDFs are never overwritten (`test_watchlist.py`); missing values,
+  Stage 1 output without its columns (`test_screener.py`); the application accepts what it
+  should and refuses the rest, with every reason (`test_db.py`, `test_app_*`); a run's
+  reports, their checks and the email (`test_report.py`); missing values,
   splits, currencies and cross-checks between sources (`test_pipeline_units.py`).
 - A known bug can be pinned with `pytest.mark.xfail(strict=True)` and a reason saying what is
   wrong; when the bug is fixed the test starts passing, fails as "XPASS", and the mark must
@@ -130,8 +137,10 @@ To fix formatting: `uv run ruff format .`.
 
 The repository is public. Never write an API key, a token or an email address into code,
 docs, notes, reports or commit messages. Refer to the variables by name:
-`SEC_USER_AGENT`, `BREVO_API_KEY`, `WATCHLIST_EMAIL_FROM`, `WATCHLIST_EMAIL_TO`,
-`STOCK_API_KEY`, `GITHUB_DISPATCH_TOKEN` and the database passwords. The ingest job's secrets
-live in the Azure job, set by `deploy/ingest-job.ps1` from `.env`. Set them in
+`SEC_USER_AGENT`, `BREVO_API_KEY`, `WATCHLIST_EMAIL_FROM`, `WATCHLIST_EMAIL_TO` (the alerts),
+`STOCK_API_KEY`, `NIGHTLY_API_KEY`, `CLAUDE_ROUTINE_URL`, `CLAUDE_ROUTINE_TOKEN`,
+`GITHUB_DISPATCH_TOKEN` and the database passwords. The report email's addresses are in the
+database only. The jobs' secrets live in the Azure jobs, set by the `deploy/` scripts from
+`.env`; the API keys are App Service settings; the routine's are on the Airflow VM. Set them in
 the cloud environment's settings, or in a local `.env` (ignored by git, template in
 `.env.example`).

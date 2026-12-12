@@ -2,7 +2,7 @@
 
 A working process for analysing listed companies with Claude. A scheduled job pulls data from free APIs and public filings into a database; the analyses read it from there, screen the market, value companies, and record every finding as a dated PDF and a reproducible report.
 
-The process is general. It started with the US utilities sector (reports 1-10) and now covers the S&P 500 and a watch list analysed every evening.
+The process is general. It started with the US utilities sector (reports 1-10) and now covers the S&P 500 and a watch list analysed every weekday night.
 
 ## How the process works
 
@@ -11,7 +11,7 @@ The process is general. It started with the US utilities sector (reports 1-10) a
 3. **Then use ratios and comparisons.** Leverage, margins, growth (average and median of yearly rates), valuation multiples, and comparisons with peers and sub-industries.
 4. **Value the companies.** Enterprise DCF (FCFF discounted at WACC), equity DCF, dividend model for utilities, and reverse DCF.
 5. **Screen and rank.** Hard rules for data quality and growth, then a weighted score with debt weighted most, plus profitability and cash, plus cheapness.
-6. **Write it up.** Each analysis becomes a numbered report in [`reports/`](reports/README.md); the evening run writes the dated PDFs and the public site.
+6. **Write it up.** Each analysis becomes a numbered report in [`reports/`](reports/README.md). Every weekday night Airflow starts Claude's analysis of the market and the watch list, which Claude writes through the application; Airflow then renders the dated PDFs, emails them and rebuilds the public site.
 
 Claude runs the process in Claude Code. [`CLAUDE.md`](CLAUDE.md) holds the rules every session follows.
 
@@ -21,16 +21,18 @@ Claude runs the process in Claude Code. [`CLAUDE.md`](CLAUDE.md) holds the rules
 |---|---|
 | `reports/` | One report per analysis, numbered, with data date and reproduce command ([index](reports/README.md)) |
 | `config/absolute_values.toml` | The absolute values screened first. Add new ones here |
-| `analysis/` | The evening run's scripts and the site (see below) |
-| `src/stock_analysis/` | The database (`db/`), the scheduled ingest (`ingest/`), the analyses' view of a stock (`stocks.py`), the data interface (`data.py`), the TradingView screener client, the metrics dictionary |
-| `config/` | `absolute_values.toml`, `watchlist.toml`, `screeners.toml` (market screener rules), `metrics.toml` (metrics dictionary), `market.toml` (the market report's instruments), `ingest.toml`, `coverage.toml`, `database.toml`, `db_items.toml` |
-| `analyses/` | The evening run's dated PDFs per stock, market and summary, with Claude's `notes.md` and the dated lists |
-| `api/` | The web API in front of the database, for Claude's cloud sessions and the site |
+| `analysis/` | The public site and the ticker explorer |
+| `src/stock_analysis/` | The database (`db/`), the ingest (`ingest/`), the nightly analyses (`nightly.py`), the screener, the reports (`report/`), the pipeline's checks (`pipeline/`), the analyses' view of a stock (`stocks.py`), the data interface (`data.py`) |
+| `claude/` | What Claude uses: the application's client, its tools, the nightly analysis's instructions ([README](claude/README.md)) |
+| `orchestration/` | Airflow: the DAGs that start every timed piece |
+| `config/` | `absolute_values.toml`, `screeners.toml` (market screener rules), `metrics.toml` (metrics dictionary), `market.toml` (the market report's instruments), `ingest.toml`, `coverage.toml`, `database.toml`, `db_items.toml`, `pipeline.toml` |
+| `analyses/` | The old evening session's PDFs and notes, until the clean-up (the reports are now in Azure Blob storage) |
+| `api/` | The web API in front of the database, and the application Claude works through ([`docs/APPLICATION.md`](docs/APPLICATION.md)) |
 | `docs/` | Full documentation: [start here](docs/README.md) |
 | `tests/` | Tests (no network) |
 
-Every number lives in the PostgreSQL database (`docs/DATABASE.md`), filled by the scheduled
-ingest job (`docs/INGEST.md`). The scripts read it through `stock_analysis.data` and
+Every number lives in the PostgreSQL database (`docs/DATABASE.md`), filled by the ingest
+job that Airflow starts every night (`docs/INGEST.md`, `docs/ORCHESTRATION.md`). The scripts read it through `stock_analysis.data` and
 `stock_analysis.stocks` and fetch nothing themselves.
 
 ## Scripts
@@ -43,14 +45,14 @@ ingest job (`docs/INGEST.md`). The scripts read it through `stock_analysis.data`
 | `uv run python -m claude screen TICKERS --balanced` | Weighted ranking (debt 50%, profitability and cash 25%, cheapness 25%) with a growth requirement |
 | `uv run python -m claude screen TICKERS --strict` | Strict debt rules, ranked by cheapness |
 | `uv run python -m stock_analysis.screener` | Market screener: Stage 1 (Lynch category and financial-statement rules) then Stage 2 (top 3 cheap or close-to-cheap per sector); saved in the database |
-| `uv run python analysis/watchlist.py` | The evening run: screener, market report, one PDF per watch-list stock and the summary, in `analyses/` |
-| `uv run python analysis/market.py --numbers` | The market report's numbers (indices, sectors, breadth, the screener's top names) |
-| `uv run python analysis/validate.py` | Checks the run's outputs are complete and consistent |
+| `uv run python -m claude app numbers market` | The market report's stored numbers (indices, sectors, breadth, the screener's top names); a symbol for a watch-list stock |
+| `uv run python -m claude app watchlist` | The watch list (changed with `watchlist-set`, `watchlist-remove`; see `docs/APPLICATION.md`) |
+| `uv run python -m claude app request analysis --reason TEXT` | An extra analysis run, which Airflow starts within 15 minutes |
+| `uv run python -m stock_analysis.report render RUN_KEY` | A submitted run's PDFs (then `validate`, `email`); the report job runs these |
 | `python analysis/site.py` | Builds the public site in `_site/` (GitHub Pages) |
-| `uv run python analysis/send_email.py --to ADDRESS` | Emails the last run with every PDF through Brevo |
 | `uv run python -m claude metrics list --set proposed` | The metrics dictionary and per-stock vectors |
-| `uv run python -m stock_analysis.db ingest` | One run of the ingest job (the Azure job runs it every night) |
-| `uv run python -m stock_analysis.db nightly` | The nightly analyses alone (the ingest job runs them after its build): the screener, the watch list's and the market report's numbers, stored for the evening run |
+| `uv run python -m stock_analysis.db ingest` | One run of the ingest (the Azure job, started by Airflow, runs it every night) |
+| `uv run python -m stock_analysis.db nightly` | The nightly analyses alone (the ingest job runs them after its build): the screener, the watch list's and the market report's numbers, stored for Claude's analysis and the reports |
 
 ## Setup
 

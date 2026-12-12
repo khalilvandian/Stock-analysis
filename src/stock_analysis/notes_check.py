@@ -1,8 +1,8 @@
 """Checks that Claude's notes are current, sourced and free of events that have passed.
 
-The numbers in the evening run are computed by code; the words (analyses/*/notes.md) are
-written by Claude each run. Nothing else checks the words, so this module does
-(docs/EVENING_RUN.md, "The notes"):
+The numbers are computed by code; the words are written by Claude each run (an analysis saved
+through the application, docs/APPLICATION.md; before issue #60, analyses/*/notes.md). Nothing
+else checks the words, so this module does:
 
 1. `Updated:` is the run's date.
 2. Every required section is present and carries `<!-- reviewed YYYY-MM-DD -->` with the

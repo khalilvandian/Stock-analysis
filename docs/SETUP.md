@@ -5,44 +5,49 @@ This project is designed to run in **Claude Code on the web** (claude.ai/code). 
 ## 1. Repository
 
 - GitHub: `khalilvandian/Stock-analysis`.
-- The default branch is `main`. New sessions start from it, so they already have everything; the evening run commits to it.
+- The default branch is `main`. New sessions start from it, so they already have everything. The nightly analysis commits nothing: it works through the application ([`APPLICATION.md`](APPLICATION.md)).
 
 ## 2. Cloud environment
 
 Use the existing **Market analysis** environment, or create a new one. To edit it, open the cloud environment menu in the session's title bar and choose **Edit**.
 
-### Environment variables
+### Two environments
 
-Add these as environment variables (or under *Network secrets*, where that section is offered):
+- **Babak's** (for sessions working with Babak): the full key, so everything is open.
+- **The nightly routine's** (for the session Airflow starts, [`ANALYSIS_RUN.md`](ANALYSIS_RUN.md)):
+  the same settings with the nightly key, which opens the application's operations only.
+
+### Environment variables
 
 ```
 SEC_USER_AGENT=stock-analysis <your contact email>
-BREVO_API_KEY=<Brevo API key>
-WATCHLIST_EMAIL_FROM=<Name <verified sender address>>
-WATCHLIST_EMAIL_TO=<recipient address>
+STOCK_API_URL=https://stock-api-bk.azurewebsites.net
 ```
 
 - `SEC_USER_AGENT` is recommended. The SEC asks automated clients to identify themselves. Without it, the code sends a generic name.
-- `BREVO_API_KEY` and `WATCHLIST_EMAIL_FROM` are needed for the evening email (see `docs/EVENING_RUN.md`); `WATCHLIST_EMAIL_TO` is optional when the scheduled task passes `--to`. In Brevo, turn off "authorized IPs" blocking, since the cloud IP changes.
+- `STOCK_API_URL` makes `stock_analysis.data` and the application's client go through the web API (a cloud session can't reach PostgreSQL).
+- The email is sent by the report job on Azure, so no session needs the Brevo settings.
 - Never paste keys into the chat or commit them.
+
+### Network secret: the API key
+
+Under *Network secrets*, add a header for the host `stock-api-bk.azurewebsites.net`: name
+`X-API-Key`, value `STOCK_API_KEY` from `.env` in Babak's environment, `NIGHTLY_API_KEY` in
+the nightly routine's. The network adds it to every request to that host, so the key never
+appears in the session.
 
 ### Network access
 
-The analysis needs these hosts:
+The sessions need these hosts:
 
 ```
-query1.finance.yahoo.com
-query2.finance.yahoo.com
-fc.yahoo.com
-www.sec.gov
-data.sec.gov
-financialmodelingprep.com
-scanner.tradingview.com
-data-api.ecb.europa.eu
-api.brevo.com
+stock-api-bk.azurewebsites.net
 pypi.org
 files.pythonhosted.org
 ```
+
+The market data sources (Yahoo, SEC, TradingView, the ECB) are needed only by the ingest job,
+which runs on Azure. Web search, for the analyses' news, needs no setting.
 
 If the environment uses a limited network level, add them under **Allowed domains** and keep **Allow package managers** ticked, or choose a broader level.
 
@@ -50,7 +55,7 @@ Steps: https://code.claude.com/docs/en/cloud-environments#network-access
 
 ### Setup script
 
-No setup script is needed. The repository's SessionStart hook (`.claude/hooks/session-start.sh`) runs `uv sync` when a cloud session starts. The PDFs are printed with Chrome or Chromium (`CHROME_PATH`, or the browser found on the path); the cloud image has Chromium installed.
+No setup script is needed. The repository's SessionStart hook (`.claude/hooks/session-start.sh`) runs `uv sync` when a cloud session starts. PDFs are rendered by the report job; to render one in a session, Chrome or Chromium is needed (`CHROME_PATH`, or the browser found on the path; the cloud image has Chromium).
 
 ## 3. Starting a session
 

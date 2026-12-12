@@ -399,7 +399,7 @@ include it unchanged, and a push that edits it republishes the site.
   It sets a **ready marker** and logs every step in `ops_pipeline_run` and
   `ops_pipeline_step`. A failure emails an alert. A GitHub workflow audits each morning that
   the last trading day has a finished run, so a night when Airflow didn't run is caught too.
-- **The Claude step:** a ready marker, chosen over Airflow starting the routine or running
+- **The Claude step** (superseded on 2026-11-25 by issue #60, below: Airflow starts it): a ready marker, chosen over Airflow starting the routine or running
   `claude -p` headless. The session keeps its own schedule (00:00 Italy time, Tuesday to
   Saturday, since 2026-11-19) and its own wait for the newest price. The marker tells it
   whether the night's checks passed, and Airflow checks that it committed.
@@ -432,7 +432,41 @@ include it unchanged, and a push that edits it republishes the site.
 - **Supersedes:** the watcher design of 2026-11-18 (above), where the jobs kept their own
   schedules and Airflow only checked them.
 
-## Claude's folder and access (issue #60, 2026-11-25)
+## 2026-11-25
+
+### Claude works through an application; Airflow starts it and does everything else (issue #60)
+
+- **Who:** Babak, 2026-11-25 (the decisions in issue #60).
+- **Decision:** Airflow starts Claude's analysis through the routine's API once the night's
+  data is checked; the routine has no schedule of its own. Claude does the analysis only:
+  no commit, push, merge, PDF or email. It reads and writes only through the application's
+  operations (`api/operations.py`, [`APPLICATION.md`](APPLICATION.md)), each one checked and
+  logged. **No ability is taken away**: what the evening session did by hand became an
+  operation (saving an analysis, correcting a one-off EPS, editing the watch list, asking for
+  an extra run or for numbers computed again, reading anything). After Claude submits, Airflow
+  renders the PDFs (the `stock-report` job), checks them, emails them and rebuilds the site.
+  A night changes nothing in the repository.
+- **Each run is a fresh session.** What the old session knew is written into a standing guide
+  in the database, which every run reads first and keeps current. The persistent session was
+  tried first: an API fire always opens a new session.
+- **The watch list lives in the database** and is edited through the application (by Babak,
+  or Claude when Babak asks), with every change kept and undoable. `config/watchlist.toml`
+  and its mirror are gone.
+- **EPS corrections are part of Claude's analysis**, with the reason and a source, shown in
+  the report next to the stored figures, which never change.
+- **PDFs are kept in Azure Blob Storage** (private, the subscription's free 5 GB), copied into
+  the site by the Pages workflow; they leave the repository.
+- **Why:** the evening session ran on its own clock, before or after the night's data, and
+  Airflow could only look for its commit. It also built, committed and emailed by hand, so a
+  mistake anywhere reached `main` or the inbox. Now each part has one owner: the server
+  computes, Claude interprets, the code delivers, and Airflow orders, checks and retries it.
+- **Supersedes:** the part of the 2026-11-18 and 2026-11-19 decisions (issue #30) where the
+  session keeps its own schedule, reads a ready marker and Airflow checks its commit.
+- **Rejected:** continuing the persistent session (`claude -p --cloud` needs a full login
+  that expires); a fallback schedule for the routine (a failure should show).
+
+### Claude's folder and access (issue #60)
+
 
 - Everything Claude uses to work with the application is in `claude/` (Babak: "gather all under one
   folder and make claude and documentation aware"): the API client, tools with a description and a
@@ -443,3 +477,17 @@ include it unchanged, and a push that edits it republishes the site.
   the session that runs automatically is limited to the API's operations, so that it is reliable
   and consistent: its own key (`NIGHTLY_API_KEY`), no general SQL, no access to the recipients.
 - Who gets the report email is in the database (`user_report_recipient`), one email per person.
+- The report email can go to more than one person (Babak, 2026-11-25); they are kept in the
+  database and changed through the application, never written into the repository.
+
+## 2026-12-12
+
+### The clean-up of the old evening session is a second pull request (issue #60)
+
+- **Who:** Babak, 2026-12-12.
+- **Decision:** the switch to Claude's analysis (the application, the report job, the
+  Airflow chain, the docs) is one pull request; removing what the old session left
+  (`analyses/`, the notes check's file reading, `wait_for_evening`, `[evening]`,
+  `EVENING_RUN.md`) is a second.
+- **Why:** the switch can be checked on its own, and nothing the old session needs is removed
+  before the new one has run.

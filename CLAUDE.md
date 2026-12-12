@@ -108,7 +108,7 @@ builds a per-stock vector from any chosen set.
 ## Watch list and Claude's analysis
 
 The watch list lives in the database (`user_watchlist`: symbol, sector peers, target P/E if
-any). Every weekday night Airflow starts Claude's analysis (issue #60, `docs/ORCHESTRATION.md`)
+any). Every weekday night Airflow starts Claude's analysis (issue #60, `docs/ANALYSIS_RUN.md`)
 once the night's data is checked: a fresh session of the routine follows
 `claude/instructions/nightly_analysis.md`. **Claude only interprets, and only through the
 application** (`uv run python -m claude app ...`, `claude/client.py`, the web API's
@@ -121,8 +121,8 @@ corrections shown in the report, never in the stored figures) and submits the ru
 commits nothing and sends nothing: Airflow then runs `python -m stock_analysis.report`
 (render the PDFs into Blob storage, validate, email each person on the list) and rebuilds the
 site. An extra run is asked for with `app request`. When Babak asks to change the watch list
-or who gets the report email, use the application (`app watchlist-set | recipient-add |
-recipient-remove ...`): it checks and logs the change. Never write an email address into the
+or who gets the report email, use the application (`docs/APPLICATION.md`: `app watchlist-set |
+recipient-add | recipient-remove ...`): it checks and logs the change. Never write an email address into the
 repository. Work that needs no judgement belongs in the nightly analyses, not in Claude's run.
 The public page of all dated analyses is https://khalilvandian.github.io/Stock-analysis/,
 built by `analysis/site.py` from the database and the PDFs in Blob storage, published by

@@ -8,7 +8,7 @@ three weekdays without anyone noticing.
 
 **Claude's analysis** (issue #60) is one of the tasks: once the night's data is checked,
 Airflow opens an analysis run and starts the Claude routine through its API. Claude works
-only through the application's operations ([`api/operations.py`](../api/operations.py)) and submits
+only through the application's operations ([`APPLICATION.md`](APPLICATION.md)) and submits
 the run; Airflow then renders, checks and emails the reports and rebuilds the site. A night
 commits nothing to the repository.
 
@@ -131,7 +131,8 @@ Airflow starts it; it has no schedule of its own (issue #60). The routine's inst
 payload Airflow sends holds `mode: analysis`, `run_key` and `trading_day`. Claude reads the
 standing guide, the numbers and the earlier analyses, saves one analysis per subject and
 submits the run, all through the application, with the nightly key (`NIGHTLY_API_KEY`): it
-cannot change who gets the email. Where a run stands:
+cannot change who gets the email. The whole run, step by step, is in
+[`ANALYSIS_RUN.md`](ANALYSIS_RUN.md). Where a run stands:
 
 ```bash
 uv run python -m claude app run "RUN_KEY"                     # subjects, saved, missing
@@ -273,6 +274,9 @@ evening: never before (nothing would run) and never after (everything would run 
    first night.
 6. Turn the audit on: `gh variable set PIPELINE_WATCH --body on`. It checks from the next
    3-hour slot on.
+
+Issue #60 added Claude's analysis and the report job to the night; its own switch is in
+[`ANALYSIS_RUN.md`](ANALYSIS_RUN.md), "The switch".
 
 ## Not done yet
 
