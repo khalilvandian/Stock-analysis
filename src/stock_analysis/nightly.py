@@ -1,6 +1,6 @@
-"""The nightly analyses (issue #33): everything the evening run used to compute, done on the
+"""The nightly analyses (issue #33): everything the old evening run computed, done on the
 server right after the ingest's build and stored in the database, so the scheduled Claude
-session only reads it, writes its interpretation and renders the PDFs.
+session only reads it and writes its interpretation (the report job renders the PDFs).
 
     python -m stock_analysis.db nightly [--target server-writer]   # by hand
     (the ingest job runs it after the build: `nightly = true` in config/ingest.toml)
