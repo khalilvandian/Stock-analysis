@@ -1,77 +1,77 @@
 # Market report: Claude's notes
 
-Updated: 2026-12-12
+Updated: 2026-12-15
 
 The evening run copies these sections into the market PDF. Every section carries a review date; the build stops if one was not reviewed for the run (docs/EVENING_RUN.md).
 
 ## Verdict
 
-<!-- reviewed 2026-12-12 -->
-**A mixed end to a bad week on Dec 11: the Nasdaq rose 1.1% on a chip rebound, the S&P 500 0.3%, the Dow fell 0.3%. Oil fell about 6% to its lowest since August on hopes for an end to the Iran war. For the week the S&P 500 lost about 3.2%, its worst week since late November; it is 9.6% below its high.**
+<!-- reviewed 2026-12-15 -->
+**The S&P 500 entered a correction on Dec 14: it fell 1.2% to 6,985, 10.7% below its October 6 closing high. An early gain faded as banks fell on cyber-attack worries and tech fell again; the Dow lost 494 points. The Fed's signal of more hikes in 2027 and doubts about AI funding are the background.**
 
 ## Summary
 
-<!-- reviewed 2026-12-12 -->
-- **Indices (Dec 11 close):** S&P 500 7,066 (+0.3%), Nasdaq 23,588 (+1.1%), Dow 48,994 (-0.3%), Russell 2000 2,646 (-0.3%).
-- **From the high:** S&P 500 -9.6%, Nasdaq -14.5%, Dow -9.9%.
-- **Sectors:** communication services +1.3%, technology +1.2%; energy -4.8%, utilities -2.5%.
-- **Fear:** the VIX fell 11% to 23.3.
-- **Breadth:** fewer than half of S&P 500 stocks (49%) are above their 200-day average; 33 at a 52-week low, 10 at a high.
-- **Other markets:** oil about $77 (-6%); the 10-year yield 4.88%; bitcoin about $46,700.
+<!-- reviewed 2026-12-15 -->
+- **Indices (Dec 14 close):** S&P 500 6,985 (-1.2%), Nasdaq 23,309 (-1.2%), Dow 48,500 (-1.0%), Russell 2000 2,621 (-1.0%).
+- **From the high:** S&P 500 -10.7%, Nasdaq -15.6%, Dow -10.8%: all three are in a correction.
+- **Sectors:** communication services -1.9%, technology -1.9%, financials -1.2%; utilities +0.8%.
+- **Breadth:** only 46% of S&P 500 stocks are above their 200-day average; 39 at a 52-week low, 6 at a high.
+- **Other markets:** the VIX 24.6; the 10-year yield 4.86%; oil about $77; bitcoin about $45,800 (-3.8%).
 
 ## What happened
 
-<!-- reviewed 2026-12-12 -->
-- **Dec 11:** the S&P 500 rose 19.60 points (0.28%) to 7,066.17, the Nasdaq 253.62 points (1.09%) to 23,587.96 and the Dow fell 154.71 points (0.31%) to 48,993.88 ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-rise-as-falling-oil-prices-offset-ai-jitters-184710504.html)).
-- **The week:** S&P 500 about -3.2%, Nasdaq -2.5%, Dow about -3 to -3.5% ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-rise-as-falling-oil-prices-offset-ai-jitters-184710504.html)).
-- **Chips rebounded** about 4%; Nvidia rose after hitting its lowest since May 2025 in the morning ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-rise-as-falling-oil-prices-offset-ai-jitters-184710504.html)).
-- **Oil:** WTI fell about 6% to about $77, its lowest since August; airlines rose, energy producers fell ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-rise-as-falling-oil-prices-offset-ai-jitters-184710504.html)).
-- **Watch list:** Alphabet -1.2%, Uber -0.3%, Constellation -3.1% (new 52-week low).
+<!-- reviewed 2026-12-15 -->
+- **Dec 14:** the S&P 500 fell 81.59 points (1.15%) to 6,984.58, the Dow 494.33 points (1.01%) to 48,499.55 and the Nasdaq 1.18% to 23,308.75 ([CNBC](https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html), [CEO Economy](https://ceoeconomy.com/article/nyse-market-close-2026-12-14)). Early in the day the S&P 500 had been up 0.9% ([CNBC](https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html)).
+- **Banks fell:** JPMorgan almost -3%, Bank of America and Wells Fargo about -2% ([CNBC](https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html)).
+- **Tech fell:** Meta almost -4% (on Google's new Gemini agent), Nvidia, Apple, Intel and Qualcomm lower; Bank of America cut its Nvidia target to $180 from $280 ([CNBC](https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html), [CNBC movers](https://cnbc.com/2026/12/14/stocks-making-big-moves-today-live-updates.html)).
+- **Other movers:** Bristol Myers -9.5% after a failed stroke trial, Stellantis -7% (idling nine plants), Chipotle almost -8%; Oracle rose about 3% before its results after the close ([CNBC movers](https://cnbc.com/2026/12/14/stocks-making-big-moves-today-live-updates.html)).
+- **Watch list:** Alphabet -0.8%, Uber -0.2%, Constellation +4.3%.
 
 ## Why it happened
 
-<!-- reviewed 2026-12-12 -->
-1. **Oil.** Investors bet on an end to the Iran war after a House vote to curb it, and expect more oil supply next year ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-rise-as-falling-oil-prices-offset-ai-jitters-184710504.html)). Cheaper oil lowers inflation, which eased some of the worry about Fed hikes.
-2. **Bargain hunting in chips** after Thursday's 3% fall ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-rise-as-falling-oil-prices-offset-ai-jitters-184710504.html)).
-3. **Rate worries remain.** Fed governors Waller and Goolsbee spoke of more hikes; Goolsbee called services inflation "borderline disturbing" ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-rise-as-falling-oil-prices-offset-ai-jitters-184710504.html)).
-4. **AI-power doubts.** A Bloomberg report that the Texas grid postponed 18 AI projects weighed on power stocks (single source, not read in full) ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-rise-as-falling-oil-prices-offset-ai-jitters-184710504.html)).
+<!-- reviewed 2026-12-15 -->
+1. **Banks and cyber risk.** CNBC cited worries about cyber-attacks on the financial system, which hit the big banks ([CNBC](https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html)). It follows the AI code-breaking warnings earlier this month.
+2. **AI funding doubts continue.** Nscale's halted data-centre project for Anthropic, and analysts cutting Nvidia's targets, keep pressure on AI stocks ([CNBC](https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html)).
+3. **More Fed hikes.** St. Louis Fed president Musalem said he expects "multiple additional interest rate increases" ([CNBC](https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html)); the 2-year and 10-year yields are the closest in two years.
 
 ## What it means
 
-<!-- reviewed 2026-12-12 -->
-In plain terms: the week's sell-off paused but did not reverse. Two forces pull against each other: falling oil, which helps inflation and consumers, and rising rates plus doubts about AI spending, which hurt growth stocks and anything selling to data centres.
+<!-- reviewed 2026-12-15 -->
+In plain terms: the S&P 500 is now officially in a correction (a fall of 10% or more from its high), the first since the AI rally began. Corrections are normal, about once every year or two on average, and most do not become bear markets; but this one combines rising rates, doubts about AI spending and new worries about cyber security.
 
 For a Lynch-style investor:
 
-- **Know what story you own.** Constellation's price depends on data-centre demand; every report of a delayed AI project moves it, even with record earnings.
-- **Analysts follow prices.** Uber received four cautious notes in four days only after it had fallen; their worries are real but already in the price.
-- **Cheaper oil is good for consumers** and for companies like Uber whose drivers buy fuel.
+- **Corrections are when good companies get cheap.** All three watch-list stocks are within 10% of their proposed entries, and Uber is below its entry.
+- **Don't try to time the bottom.** Lynch's advice: decide what a company is worth, buy when the price is below it, and in steps if the market keeps falling.
+- **Check debt.** In a market worried about funding, companies that pay for their own growth (Alphabet, Uber) are safer than those that borrow (Constellation after Calpine, the data-centre builders).
 
 ## Stocks to look at
 
-<!-- reviewed 2026-12-12 -->
-The screener's top 3 cheap or close-to-cheap stocks per sector are in the table above, from the companies that pass Stage 1 (good financial statements for their Lynch category), at the Dec 11 close.
+<!-- reviewed 2026-12-15 -->
+The screener's top 3 cheap or close-to-cheap stocks per sector are in the table above, from the companies that pass Stage 1 (good financial statements for their Lynch category), at the Dec 14 close.
 
 - **Alphabet** is on the list (it is on the watch list; see its report).
+- **Booking Holdings** is back on the list; it was on the watch list until November.
 - **Cheapest against their own history:** Intuit and Gartner remain far below their cheap price; the fear is AI replacing their software.
-- **Nvidia** is on the list, but its filing names SEC and DOJ investigations; its numbers cannot be trusted until they are resolved.
+- **Nvidia** tops the list, but its filing names SEC and DOJ investigations; its numbers cannot be trusted until they are resolved.
 
 Each name still needs step 1 (absolute values with history) before any decision.
 
 ## What to watch
 
-<!-- reviewed 2026-12-12 -->
+<!-- reviewed 2026-12-15 -->
+- Dec 15: producer-price inflation (PPI); Anthropic's lockup ends.
 - Dec 17: Micron's results.
 - Dec 21: Anthropic joins the Nasdaq-100.
-- Whether the S&P 500 closes more than 10% below its high (ongoing).
-- Funding and grid approval for AI data centres (ongoing).
-- Oil and the Iran war (ongoing).
+- Oracle's results (reported after the Dec 14 close) and what they say about AI spending (ongoing).
+- Whether the correction deepens toward 20% (ongoing).
 
 ## Sources
 
-<!-- reviewed 2026-12-12 -->
-- [Yahoo Finance: Dow, S&P 500, Nasdaq post weekly losses after volatile sell-off (Dec 11)](https://finance.yahoo.com/markets/live/stock-market-today-dow-sp-500-nasdaq-rise-as-falling-oil-prices-offset-ai-jitters-184710504.html)
-- [Investing.com: Why is Alphabet stock sliding today? (Dec 11)](https://www.investing.com/news/stock-market-news/why-is-alphabet-stock-sliding-today-93CH-5082310)
-- [Investing.com: Wells Fargo cuts Uber, Lyft on Tesla, Waymo robotaxi threat (Dec 11)](https://www.investing.com/news/stock-market-news/wells-fargo-cuts-uber-lyft-on-tesla-waymo-robotaxi-threat-to-u.s.-rideshare-5081966)
-- [Investing.com: Constellation Energy stock hits 52-week low (Dec 11)](https://www.investing.com/news/company-news/constellation-energy-stock-hits-52week-low-at-22857-usd-93CH-5082304)
-- Index levels, sectors, breadth, yields, oil, bitcoin, the screener and watch-list prices: the database (Dec 11 close).
+<!-- reviewed 2026-12-15 -->
+- [CNBC: Dow drops nearly 500 points as tech and bank stocks flounder (Dec 14)](https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html)
+- [CNBC: Stocks making the biggest moves Monday (Dec 14)](https://cnbc.com/2026/12/14/stocks-making-big-moves-today-live-updates.html)
+- [CEO Economy: S&P 500 sinks 1.15% to 6,984.58 (Dec 14)](https://ceoeconomy.com/article/nyse-market-close-2026-12-14)
+- [Investing.com: Uber CEO buys $10 million in company stock (Dec 13)](https://ca.investing.com/news/stock-market-news/uber-ceo-buys-10-million-in-company-stock-93CH-5011283)
+- [Quiver Quant: Constellation Energy gains as AI-power trade stabilizes (Dec 14)](https://www.quiverquant.com/news/Constellation+Energy+Gains+as+AI-Power+Trade+Stabilizes,+With+No+Major+New+Company+Catalyst+Evident)
+- Index levels, sectors, breadth, yields, oil, bitcoin, the screener and watch-list prices: the database (Dec 14 close).
