@@ -1,77 +1,75 @@
 # Market report: Claude's notes
 
-Updated: 2026-12-15
+Updated: 2026-12-16
 
 The evening run copies these sections into the market PDF. Every section carries a review date; the build stops if one was not reviewed for the run (docs/EVENING_RUN.md).
 
 ## Verdict
 
-<!-- reviewed 2026-12-15 -->
-**The S&P 500 entered a correction on Dec 14: it fell 1.2% to 6,985, 10.7% below its October 6 closing high. An early gain faded as banks fell on cyber-attack worries and tech fell again; the Dow lost 494 points. The Fed's signal of more hikes in 2027 and doubts about AI funding are the background.**
+<!-- reviewed 2026-12-16 -->
+**The correction deepened on Dec 15: the S&P 500 fell 1.3% to 6,893 (11.8% below its high) and the Dow 786 points. Core producer prices rose 0.4% in November, twice the forecast, so traders now see about an 85% chance of another Fed hike in January. Oracle rose 9.9% on strong cloud results; Nvidia fell to a new 52-week low.**
 
 ## Summary
 
-<!-- reviewed 2026-12-15 -->
-- **Indices (Dec 14 close):** S&P 500 6,985 (-1.2%), Nasdaq 23,309 (-1.2%), Dow 48,500 (-1.0%), Russell 2000 2,621 (-1.0%).
-- **From the high:** S&P 500 -10.7%, Nasdaq -15.6%, Dow -10.8%: all three are in a correction.
-- **Sectors:** communication services -1.9%, technology -1.9%, financials -1.2%; utilities +0.8%.
-- **Breadth:** only 46% of S&P 500 stocks are above their 200-day average; 39 at a 52-week low, 6 at a high.
-- **Other markets:** the VIX 24.6; the 10-year yield 4.86%; oil about $77; bitcoin about $45,800 (-3.8%).
+<!-- reviewed 2026-12-16 -->
+- **Indices (Dec 15 close):** S&P 500 6,893 (-1.3%), Nasdaq 23,106 (-0.9%), Dow 47,714 (-1.6%), Russell 2000 2,586 (-1.3%).
+- **From the high:** S&P 500 -11.8%, Nasdaq -16.3%, Dow -12.2%.
+- **Sectors:** all fell; energy -2.3%, materials -2.2%, industrials -1.8%; real estate flat.
+- **Breadth:** 43% of S&P 500 stocks are above their 200-day average; 53 at a 52-week low, 6 at a high.
+- **Inflation:** producer prices -0.1% in November (gasoline -15.6%), core +0.4% (forecast +0.2%).
+- **Other markets:** the VIX 25.4; the 10-year yield 4.84%; oil about $76; bitcoin about $45,000.
 
 ## What happened
 
-<!-- reviewed 2026-12-15 -->
-- **Dec 14:** the S&P 500 fell 81.59 points (1.15%) to 6,984.58, the Dow 494.33 points (1.01%) to 48,499.55 and the Nasdaq 1.18% to 23,308.75 ([CNBC](https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html), [CEO Economy](https://ceoeconomy.com/article/nyse-market-close-2026-12-14)). Early in the day the S&P 500 had been up 0.9% ([CNBC](https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html)).
-- **Banks fell:** JPMorgan almost -3%, Bank of America and Wells Fargo about -2% ([CNBC](https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html)).
-- **Tech fell:** Meta almost -4% (on Google's new Gemini agent), Nvidia, Apple, Intel and Qualcomm lower; Bank of America cut its Nvidia target to $180 from $280 ([CNBC](https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html), [CNBC movers](https://cnbc.com/2026/12/14/stocks-making-big-moves-today-live-updates.html)).
-- **Other movers:** Bristol Myers -9.5% after a failed stroke trial, Stellantis -7% (idling nine plants), Chipotle almost -8%; Oracle rose about 3% before its results after the close ([CNBC movers](https://cnbc.com/2026/12/14/stocks-making-big-moves-today-live-updates.html)).
-- **Watch list:** Alphabet -0.8%, Uber -0.2%, Constellation +4.3%.
+<!-- reviewed 2026-12-16 -->
+- **Dec 15:** the S&P 500 fell 91.12 points (1.30%) to 6,893.46, the Dow 786.04 points (1.62%) to 47,713.51 and the Nasdaq 202.32 points (0.87%) to 23,106.43; the Nasdaq is now down for the year ([Vista Partners](https://vistapglobal.com/stock-market-today-december-15-2026-bearish-sp-500-falls-1-30-dow-sheds-786-points-as-hot-core-ppi-views-fuel-fed-hike-fears-ant-azn-eprx-kod-modd-net-orcl-ser-spcx-tsla/)).
+- **Oracle +9.9%** to $108.35: revenue up 38% to $22.09bn and cloud-infrastructure revenue up 146%, but free cash flow was about -$24bn and debt nears $135bn ([Vista Partners](https://vistapglobal.com/stock-market-today-december-15-2026-bearish-sp-500-falls-1-30-dow-sheds-786-points-as-hot-core-ppi-views-fuel-fed-hike-fears-ant-azn-eprx-kod-modd-net-orcl-ser-spcx-tsla/)).
+- **Nvidia -3.6%** to a new 52-week low, down more than 35% this year ([Vista Partners](https://vistapglobal.com/stock-market-today-december-15-2026-bearish-sp-500-falls-1-30-dow-sheds-786-points-as-hot-core-ppi-views-fuel-fed-hike-fears-ant-azn-eprx-kod-modd-net-orcl-ser-spcx-tsla/)).
+- **Anthropic +4.9%** to a record on the day its lockup ended ([Motley Fool](https://www.fool.com/investing/2026/12/15/why-anthropic-stock-was-climbing-again-today/)).
+- **Watch list:** Alphabet -1.5%, Uber -4.4% (new 52-week low), Constellation +2.8%.
 
 ## Why it happened
 
-<!-- reviewed 2026-12-15 -->
-1. **Banks and cyber risk.** CNBC cited worries about cyber-attacks on the financial system, which hit the big banks ([CNBC](https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html)). It follows the AI code-breaking warnings earlier this month.
-2. **AI funding doubts continue.** Nscale's halted data-centre project for Anthropic, and analysts cutting Nvidia's targets, keep pressure on AI stocks ([CNBC](https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html)).
-3. **More Fed hikes.** St. Louis Fed president Musalem said he expects "multiple additional interest rate increases" ([CNBC](https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html)); the 2-year and 10-year yields are the closest in two years.
+<!-- reviewed 2026-12-16 -->
+1. **Hot core inflation.** Headline producer prices fell only because gasoline fell; prices excluding food, energy and trade rose 0.4%, twice the forecast. Computer equipment and electronic components rose sharply ([Vista Partners](https://vistapglobal.com/stock-market-today-december-15-2026-bearish-sp-500-falls-1-30-dow-sheds-786-points-as-hot-core-ppi-views-fuel-fed-hike-fears-ant-azn-eprx-kod-modd-net-orcl-ser-spcx-tsla/)). Traders put about an 85% chance on another Fed hike in January (single source) ([Vista Partners](https://vistapglobal.com/stock-market-today-december-15-2026-bearish-sp-500-falls-1-30-dow-sheds-786-points-as-hot-core-ppi-views-fuel-fed-hike-fears-ant-azn-eprx-kod-modd-net-orcl-ser-spcx-tsla/)).
+2. **The Fed's tone.** New York Fed president Williams said "some further tightening" will likely be needed next year ([Vista Partners](https://vistapglobal.com/stock-market-today-december-15-2026-bearish-sp-500-falls-1-30-dow-sheds-786-points-as-hot-core-ppi-views-fuel-fed-hike-fears-ant-azn-eprx-kod-modd-net-orcl-ser-spcx-tsla/)).
+3. **Oracle helped the Nasdaq** with strong AI cloud demand, but its heavy spending and debt also remind investors what the AI build-out costs ([Vista Partners](https://vistapglobal.com/stock-market-today-december-15-2026-bearish-sp-500-falls-1-30-dow-sheds-786-points-as-hot-core-ppi-views-fuel-fed-hike-fears-ant-azn-eprx-kod-modd-net-orcl-ser-spcx-tsla/)).
 
 ## What it means
 
-<!-- reviewed 2026-12-15 -->
-In plain terms: the S&P 500 is now officially in a correction (a fall of 10% or more from its high), the first since the AI rally began. Corrections are normal, about once every year or two on average, and most do not become bear markets; but this one combines rising rates, doubts about AI spending and new worries about cyber security.
+<!-- reviewed 2026-12-16 -->
+In plain terms: inflation under the surface is still too high, so the Fed is likely to keep raising rates into 2027. That pushes down the price investors pay for every dollar of future profit, which is why the correction keeps deepening even when companies like Oracle report strong numbers.
 
 For a Lynch-style investor:
 
-- **Corrections are when good companies get cheap.** All three watch-list stocks are within 10% of their proposed entries, and Uber is below its entry.
-- **Don't try to time the bottom.** Lynch's advice: decide what a company is worth, buy when the price is below it, and in steps if the market keeps falling.
-- **Check debt.** In a market worried about funding, companies that pay for their own growth (Alphabet, Uber) are safer than those that borrow (Constellation after Calpine, the data-centre builders).
+- **Prices are falling faster than earnings.** The watch list's earnings have not changed this month; the multiples have.
+- **Look for growth that doesn't need borrowing.** Oracle grows fast but burns cash and carries $135bn of debt; in a rising-rate world, self-funded growth is worth more.
+- **Buy in steps.** When the market falls for weeks, spreading purchases over time avoids having to pick the bottom.
 
 ## Stocks to look at
 
-<!-- reviewed 2026-12-15 -->
-The screener's top 3 cheap or close-to-cheap stocks per sector are in the table above, from the companies that pass Stage 1 (good financial statements for their Lynch category), at the Dec 14 close.
+<!-- reviewed 2026-12-16 -->
+The screener's top 3 cheap or close-to-cheap stocks per sector are in the table above, from the companies that pass Stage 1 (good financial statements for their Lynch category), at the Dec 15 close.
 
 - **Alphabet** is on the list (it is on the watch list; see its report).
-- **Booking Holdings** is back on the list; it was on the watch list until November.
-- **Cheapest against their own history:** Intuit and Gartner remain far below their cheap price; the fear is AI replacing their software.
+- **Cheapest against their own history:** Gartner and Intuit remain far below their cheap price; the fear is AI replacing their software.
 - **Nvidia** tops the list, but its filing names SEC and DOJ investigations; its numbers cannot be trusted until they are resolved.
 
 Each name still needs step 1 (absolute values with history) before any decision.
 
 ## What to watch
 
-<!-- reviewed 2026-12-15 -->
-- Dec 15: producer-price inflation (PPI); Anthropic's lockup ends.
+<!-- reviewed 2026-12-16 -->
 - Dec 17: Micron's results.
 - Dec 21: Anthropic joins the Nasdaq-100.
-- Oracle's results (reported after the Dec 14 close) and what they say about AI spending (ongoing).
+- January: the Fed's next meeting; a hike is priced at about 85% (ongoing).
 - Whether the correction deepens toward 20% (ongoing).
 
 ## Sources
 
-<!-- reviewed 2026-12-15 -->
-- [CNBC: Dow drops nearly 500 points as tech and bank stocks flounder (Dec 14)](https://www.cnbc.com/2026/12/13/stock-market-today-live-updates.html)
-- [CNBC: Stocks making the biggest moves Monday (Dec 14)](https://cnbc.com/2026/12/14/stocks-making-big-moves-today-live-updates.html)
-- [CEO Economy: S&P 500 sinks 1.15% to 6,984.58 (Dec 14)](https://ceoeconomy.com/article/nyse-market-close-2026-12-14)
-- [Investing.com: Uber CEO buys $10 million in company stock (Dec 13)](https://ca.investing.com/news/stock-market-news/uber-ceo-buys-10-million-in-company-stock-93CH-5011283)
-- [Quiver Quant: Constellation Energy gains as AI-power trade stabilizes (Dec 14)](https://www.quiverquant.com/news/Constellation+Energy+Gains+as+AI-Power+Trade+Stabilizes,+With+No+Major+New+Company+Catalyst+Evident)
-- Index levels, sectors, breadth, yields, oil, bitcoin, the screener and watch-list prices: the database (Dec 14 close).
+<!-- reviewed 2026-12-16 -->
+- [Vista Partners: S&P 500 falls 1.30%, Dow sheds 786 points as hot core PPI fuels Fed hike fears (Dec 15)](https://vistapglobal.com/stock-market-today-december-15-2026-bearish-sp-500-falls-1-30-dow-sheds-786-points-as-hot-core-ppi-views-fuel-fed-hike-fears-ant-azn-eprx-kod-modd-net-orcl-ser-spcx-tsla/)
+- [GuruFocus: Why Uber stock is down today: Tesla Cybercab pricing concerns (Dec 15)](https://www.gurufocus.com/news/9257737/why-uber-uber-stock-is-down-today-tesla-cybercab-pricing-concerns)
+- [GuruFocus: Why is Constellation Energy stock up today? Morgan Stanley raises target to $400 (Dec 15)](https://gurufocus.com/news/9257771/why-is-constellation-energy-ceg-stock-up-today-morgan-stanley-raises-target-to-400)
+- [Motley Fool: Why Anthropic stock was climbing again today (Dec 15)](https://www.fool.com/investing/2026/12/15/why-anthropic-stock-was-climbing-again-today/)
+- Index levels, sectors, breadth, yields, oil, bitcoin, the screener and watch-list prices: the database (Dec 15 close).
