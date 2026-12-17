@@ -1,56 +1,56 @@
 # Market report: Claude's notes
 
-Updated: 2026-12-17
+Updated: 2026-12-18
 
 The evening run copies these sections into the market PDF. Every section carries a review date; the build stops if one was not reviewed for the run (docs/EVENING_RUN.md).
 
 ## Verdict
 
-<!-- reviewed 2026-12-17 -->
-**A tech rebound on Dec 16: the S&P 500 rose 1.2% to 6,974 and the Nasdaq 1.5%, led by chipmakers (AMD +9%, Micron +8%) on hopes of more chip exports to China and Apple's $8.5bn memory deal with Micron. The S&P 500 is still 10.8% below its high, and the tech sector is in a bear market (more than 20% down).**
+<!-- reviewed 2026-12-18 -->
+**A big rally on Dec 17: the S&P 500 rose 3.2% to 7,197, its second-largest gain of 2026, the Nasdaq 4.1% and the Dow 1,057 points. Nvidia and AMD jumped more than 11%; jobless claims fell to a 57-year low. The S&P 500 is now 8% below its high, out of correction territory. Micron reported a record quarter after the close but fell about 5% in late trading.**
 
 ## Summary
 
-<!-- reviewed 2026-12-17 -->
-- **Indices (Dec 16 close):** S&P 500 6,974 (+1.2%), Nasdaq 23,449 (+1.5%), Dow 47,916 (+0.4%), Russell 2000 2,607 (+0.8%).
-- **From the high:** S&P 500 -10.8%, Nasdaq -15.0%, technology sector -22.5%.
-- **Sectors:** technology +3.0%, communication services +0.7%; consumer discretionary -0.3%, staples -0.2%.
-- **Fear:** the VIX fell 6% to 23.8.
-- **Other markets:** oil +3.5% to about $79; gold -1.7%; the 10-year yield about 4.89%; the dollar at a 21-month high.
+<!-- reviewed 2026-12-18 -->
+- **Indices (Dec 17 close):** S&P 500 7,197 (+3.2%), Nasdaq 24,420 (+4.1%), Dow 48,974 (+2.2%), Russell 2000 2,668 (+2.3%).
+- **Two days:** the S&P 500's biggest two-day gain since April 2025; all three indices are up for 2026 again.
+- **Sectors:** all rose; technology +5.7%, energy +2.6%, communication services +2.1%.
+- **Fear:** the VIX fell 14% to 20.4.
+- **Other markets:** oil +2.9% to about $81 (tanker attacks in the Middle East); the 10-year yield 4.97%; bitcoin about $45,700 (+3.9%).
 
 ## What happened
 
-<!-- reviewed 2026-12-17 -->
-- **Dec 16:** the S&P 500 rose 1.17% to 6,974.08, the Nasdaq 1.48% to 23,448.50 and the Dow 202.91 points (0.43%) to 47,916.42, ending a five-day slide ([CNBC](https://www.cnbc.com/2026/12/15/stock-market-today-live-updates.html), [Motley Fool](https://www.fool.com/coverage/stock-market-today/2026/12/16/stock-market-today-dec-16-stocks-rebound-as-chipmakers-rally-on-us-china-trade-hopes/)).
-- **Chips:** AMD +9.3%, Micron +7.9%, Qualcomm more than +7%; Nvidia rose after touching a 52-week low near $118 ([Motley Fool](https://www.fool.com/coverage/stock-market-today/2026/12/16/stock-market-today-dec-16-stocks-rebound-as-chipmakers-rally-on-us-china-trade-hopes/), [CNBC](https://www.cnbc.com/2026/12/15/stock-market-today-live-updates.html)).
-- **Other movers:** Stellantis -9.6% on reports of delayed payments to suppliers; homebuilder sentiment fell to a 15-year low ([Motley Fool](https://www.fool.com/coverage/stock-market-today/2026/12/16/stock-market-today-dec-16-stocks-rebound-as-chipmakers-rally-on-us-china-trade-hopes/)).
-- **Watch list:** Alphabet +1.3%, Uber +1.2% (ending a nine-day fall), Constellation +4.0%.
+<!-- reviewed 2026-12-18 -->
+- **Dec 17:** the S&P 500 rose 222.52 points (3.19%) to 7,196.60, the Dow 1,057.37 points (2.21%) to 48,973.79 and the Nasdaq 971.68 points (4.14%) to 24,420.18 ([CNBC](https://www.cnbc.com/2026/12/16/stock-market-today-live-updates.html)).
+- **Chips:** Nvidia almost +12%, AMD more than +11% ([CNBC](https://www.cnbc.com/2026/12/16/stock-market-today-live-updates.html), [Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-17-dow-sp-500-nasdaq-lutnick-hearing-micron-earnings-on-deck-091548221.html)).
+- **Data:** jobless claims 181,000 (forecast 195,000), tied for the lowest since 1969; housing starts and the Philadelphia Fed factory index were weaker than expected; import prices rose 0.8% ([CNBC](https://www.cnbc.com/2026/12/16/stock-market-today-live-updates.html)).
+- **Micron (after the close):** revenue $63.6bn (+366%), EPS $39.93, both above forecasts; next-quarter guidance above forecasts; shares fell about 5% after hours because much was already in the price ([Investing.com](https://www.investing.com/news/stock-market-news/micron-shares-slip-5-despite-record-quarter-strong-outlook-5093542)).
+- **Watch list:** Alphabet +5.2%, Uber +1.1%, Constellation +6.4%.
 
 ## Why it happened
 
-<!-- reviewed 2026-12-17 -->
-1. **China chip hopes.** Reports said President Trump told President Xi the US was "open to expanding chip exports" to China ([CNBC](https://www.cnbc.com/2026/12/15/stock-market-today-live-updates.html)). China is a large market that US chipmakers had largely lost.
-2. **Apple and Micron.** Apple signed an $8.5bn deal for Micron to make specialised memory for its modems at Micron's Virginia plant ([Motley Fool](https://www.fool.com/coverage/stock-market-today/2026/12/16/stock-market-today-dec-16-stocks-rebound-as-chipmakers-rally-on-us-china-trade-hopes/)).
-3. **Bargain hunting.** Technology stocks had fallen more than 20% from their high, a bear market ([CNBC](https://www.cnbc.com/2026/12/15/stock-market-today-live-updates.html)).
-4. **Warnings remain.** Fed Vice Chair Bowman warned of a "large correction" in share prices if AI returns disappoint; Bank of America economists expect two more hikes by March ([CNBC](https://www.cnbc.com/2026/12/15/stock-market-today-live-updates.html)).
+<!-- reviewed 2026-12-18 -->
+1. **Nvidia's pressure eased.** At a Senate hearing, Commerce Secretary Lutnick acknowledged chip smuggling but shifted blame to other agencies; investors read it as removing some pressure on Nvidia. Reports also said Anthropic is in talks to buy about $17bn of Nvidia hardware ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-17-dow-sp-500-nasdaq-lutnick-hearing-micron-earnings-on-deck-091548221.html)).
+2. **Cheap prices.** After the correction the S&P 500 traded at about 16.5x next year's earnings, down from more than 19x in October; Bill Ackman wrote that the stocks he knows are "stupid cheap" ([CNBC](https://www.cnbc.com/2026/12/16/stock-market-today-live-updates.html)).
+3. **A strong job market.** Very low jobless claims argue against a recession ([CNBC](https://www.cnbc.com/2026/12/16/stock-market-today-live-updates.html)).
 
 ## What it means
 
-<!-- reviewed 2026-12-17 -->
-In plain terms: after a 10% fall, the market bounced on good news for chipmakers. Bounces like this are common in corrections and do not by themselves mean the bottom is in; rates are still rising and the Fed itself is warning about AI valuations.
+<!-- reviewed 2026-12-18 -->
+In plain terms: two strong days took the market out of its correction. The worries (rising rates, AI funding, Nvidia's investigations) are still there, but prices had fallen enough that buyers stepped in.
 
 For a Lynch-style investor:
 
-- **Don't chase the bounce.** A 9% jump in a day for AMD says more about fear and relief than about its earnings.
-- **Keep the plan.** Decide the price you would pay for each company and wait for it; the watch list's entries are where that work is written down.
-- **Small, self-funded companies are not the story today,** but strong balance sheets will matter if rates keep rising.
+- **Bottoms are only clear afterwards.** Last week Alphabet and Constellation were within 5% of their entries; now they are 9% and 25% above. Waiting for the perfect price can mean missing it.
+- **This is why buying in steps works.** A first step near the entry, and more if it falls further, avoids both missing the bounce and buying everything at the top.
+- **Good news can still sell off.** Micron's record quarter met a 5% fall after hours, because expectations were already high.
 
 ## Stocks to look at
 
-<!-- reviewed 2026-12-17 -->
-The screener's top 3 cheap or close-to-cheap stocks per sector are in the table above, from the companies that pass Stage 1 (good financial statements for their Lynch category), at the Dec 16 close.
+<!-- reviewed 2026-12-18 -->
+The screener's top 3 cheap or close-to-cheap stocks per sector are in the table above, from the companies that pass Stage 1 (good financial statements for their Lynch category).
 
-- **Alphabet** is on the list (it is on the watch list; see its report).
+- **Alphabet** has been on the list during the fall (it is on the watch list; see its report).
 - **Cheapest against their own history:** Intuit and Gartner remain far below their cheap price; the fear is AI replacing their software.
 - **Nvidia** tops the list, but its filing names SEC and DOJ investigations; its numbers cannot be trusted until they are resolved.
 
@@ -58,17 +58,17 @@ Each name still needs step 1 (absolute values with history) before any decision.
 
 ## What to watch
 
-<!-- reviewed 2026-12-17 -->
-- Dec 17: Micron's results after the close; options imply about an 8% move.
+<!-- reviewed 2026-12-18 -->
 - Dec 21: Anthropic joins the Nasdaq-100.
 - January: the Fed's next meeting; another hike is expected (ongoing).
-- US chip exports to China (ongoing).
+- Whether the rally holds or the correction resumes (ongoing).
+- The investigations into Nvidia and chip smuggling (ongoing).
 
 ## Sources
 
-<!-- reviewed 2026-12-17 -->
-- [CNBC: Dow jumps 200 points to snap 5-day slide as tech rebounds (Dec 16)](https://www.cnbc.com/2026/12/15/stock-market-today-live-updates.html)
-- [Motley Fool: Stocks rebound as chipmakers rally on US-China trade hopes (Dec 16)](https://www.fool.com/coverage/stock-market-today/2026/12/16/stock-market-today-dec-16-stocks-rebound-as-chipmakers-rally-on-us-china-trade-hopes/)
-- [Al Jazeera: Google agrees to $1bn settlement over AI use in schools (Dec 16)](https://aljazeera.com/economy/2026/12/16/google-agrees-to-1bn-settlement-over-ai-use-in-schools)
-- [Crypto Briefing: Uber snaps nine-day losing streak (Dec 16)](https://cryptobriefing.com/uber-snaps-nine-day-losing-streak-robotaxi)
-- Index levels, sectors, breadth, yields, oil, gold, the screener and watch-list prices: the database (Dec 16 close).
+<!-- reviewed 2026-12-18 -->
+- [CNBC: Dow pops 1,000 points, Nasdaq gains 4% as tech leads rebound (Dec 17)](https://www.cnbc.com/2026/12/16/stock-market-today-live-updates.html)
+- [Yahoo Finance: Nasdaq soars 4% as Nvidia leads tech rally (Dec 17)](https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-17-dow-sp-500-nasdaq-lutnick-hearing-micron-earnings-on-deck-091548221.html)
+- [Investing.com: Why is Alphabet stock rallying today? (Dec 17)](https://www.investing.com/news/stock-market-news/why-is-alphabet-stock-rallying-today-93CH-5092994)
+- [Investing.com: Micron shares slip 5% despite record quarter (Dec 17)](https://www.investing.com/news/stock-market-news/micron-shares-slip-5-despite-record-quarter-strong-outlook-5093542)
+- Index levels, sectors, yields, oil, bitcoin and watch-list prices: the database (Dec 17 close).
