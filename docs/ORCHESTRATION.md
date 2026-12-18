@@ -1,15 +1,19 @@
 # The nightly pipeline (orchestration)
 
-Issue #30. Apache Airflow 3 runs every timed piece of the project as a task: it starts each
+Issues #30 and #60. Apache Airflow 3 runs every timed piece of the project as a task: it starts each
 Azure job run, checks what the run stored, logs every step in the database, and emails an
 alert when a step fails or never happens. Before this, each piece ran on its own clock and
 nothing noticed when one stopped. In November 2026 the evening routine was switched off for
 three weekdays without anyone noticing.
 
-Two things stay outside Airflow on purpose:
-- The **Claude session**, which reads the data and writes the notes, keeps its own schedule.
-  Airflow checks that it committed and that the site published it.
-- The **audit** (`pipeline-watch.yml`) has to work when Airflow is down.
+**Claude's analysis** (issue #60) is one of the tasks: once the night's data is checked,
+Airflow opens an analysis run and starts the Claude routine through its API. Claude works
+only through the application's operations ([`APPLICATION.md`](APPLICATION.md)) and submits
+the run; Airflow then renders, checks and emails the reports and rebuilds the site. A night
+commits nothing to the repository.
+
+One thing stays outside Airflow on purpose: the **audit** (`pipeline-watch.yml`), which has
+to work when Airflow is down.
 
 The diagrams are in [`pipeline.html`](pipeline.html), section "The nightly pipeline, in
 UML": the night and the hourly quotes as activity diagrams, the state machine of a run, and
@@ -21,10 +25,13 @@ the deployment on Azure.
 
 ```
 start → fetch → check_fetch → build → check_build, then in parallel:
-    quality                                         ─┐
-    coverage ─────────────────────┐                  ├→ finish
-    nightly → check_nightly ──────┴→ publish_site    ─┤
-    check_prices → mark_ready → wait_for_evening     ─┘
+    quality                                                              ─┐
+    coverage ─────────────────────┐                                       │
+    nightly → check_nightly ──────┴→ publish_site                         ├→ finish
+                    └─────────────┐                                       │
+    check_prices → mark_ready ────┴→ session_day → start_claude           │
+        → wait_for_analysis → render → validate → email → check_report    │
+        → publish_reports                                                ─┘
 ```
 
 | Task | Runs | Passes when | Fails when |
@@ -40,9 +47,32 @@ start → fetch → check_fetch → build → check_build, then in parallel:
 | `check_nightly` | SQL: a screener run, the market numbers, and numbers for every watch-list stock stored since the start | All there | Something missing (named) |
 | `publish_site` | GitHub's API: start the Pages workflow | GitHub accepts it | No `GITHUB_DISPATCH_TOKEN`, or GitHub refuses |
 | `check_prices` | SQL: each current S&P 500 member's newest price in `core_price_daily` | At least 95% have the last US close | Fewer: the prices are stale |
-| `mark_ready` | Sets the run to `ready`: the marker | Always | The database can't be reached |
-| `wait_for_evening` | In the triggerer, every 10 minutes: the first `Watch list analyses …` commit on `main` since the start (so a rerun of an old night finds that night's session), then a successful Pages run for it or any later Pages run on `main` (each publishes `main` as it is then; `pages.yml` retries a deploy once) | Both found | No commit 5 hours after the start, or its Pages run failed and no later one succeeded |
-| `finish` | Sets the run to `ok` (a run already `failed` stays `failed`) | Every branch passed | — |
+| `mark_ready` | Sets the run to `ready`: the data is checked | Always | The database can't be reached |
+| `session_day` | Was there a US session today? The run's trading day (the last close when it started) is the day it started | Yes: the analysis follows | — (after an NYSE holiday the analysis steps are skipped and the night still finishes `ok`) |
+| `start_claude` | Opens the analysis run (`out_analysis_run`: the market, the watch list's stocks, the summaries) and starts the Claude routine (`CLAUDE_ROUTINE_URL`, `CLAUDE_ROUTINE_TOKEN`) with `mode`, `run_key` and `trading_day`; keeps the session's address | The routine answered with a session | No settings, or the routine refused (a busy or silent service is retried). Not started again for a submitted run, or while a session started less than `wait_hours` ago is on it |
+| `wait_for_analysis` | In the triggerer, every 5 minutes: has Claude submitted the run? | Submitted | Not submitted 4 hours after Claude was started (`[analysis]` in `config/pipeline.toml`): the alert names what is missing and the session's address |
+| `render` | A run of the Azure job `stock-report`: `render RUN_KEY` (the PDFs into Blob storage) | The run succeeds | The run fails |
+| `validate` | A run of `stock-report`: `validate RUN_KEY` | No FAIL in the reports | A FAIL (no retry) |
+| `email` | A run of `stock-report`: `email RUN_KEY`, one email per person on the list, once per run | The run succeeds | The run fails |
+| `check_report` | SQL: the run was rendered and emailed, and nothing failed on the way | All made, none failed | A report could not be made, or a check behind the reports failed. The email has gone out listing it; this sends the alert |
+| `publish_reports` | The Pages workflow again: the site with the new analyses and PDFs | GitHub accepts it | As `publish_site` |
+| `finish` | Sets the run to `ok` (a run already `failed` stays `failed`) | Every branch passed or was skipped (a holiday) | — |
+
+### `stock_analysis`: an extra analysis, every 15 minutes
+
+```
+take_request → start → choose ─→ recompute → check_nightly ─┐
+                          └──→ numbers_as_stored ────────────┴→ start_claude → ... → publish_reports → finish
+```
+
+`take_request` takes the oldest run request not taken yet (`ops_run_request`, made with
+`python -m claude app request ...` or `POST /app/requests`, by Claude or Babak) and marks it
+with the run. With nothing waiting, the run stops there: every later task is skipped and the
+run log gets no row. Started by hand ("Trigger DAG" in the UI), it makes its own request from
+the trigger's settings: `subjects` (empty: all), `kind` and `reason`. Kind `recompute` runs
+`db nightly` again (on the `stock-ingest` job) before Claude starts; kind `analysis` uses the
+numbers stored. The rest is the same chain as the night's (`stock_orch.steps`). One run at a
+time: a request waits for the run before it.
 
 ### `stock_quotes`: 5 minutes past every hour, Monday to Friday
 
@@ -73,7 +103,8 @@ through the web API: `python -m stock_analysis.pipeline audit`. It checks:
 - the last trading day's `stock_nightly` run finished `ok`, once it should be over (8 hours
   after the close). A trading day before Airflow's go-live (`live_from` in
   `config/pipeline.toml`, 2026-11-19) has no run by design and passes;
-- on weekdays, an `ok` `stock_quotes` run in the last 2 hours.
+- on weekdays, an `ok` `stock_quotes` run in the last 2 hours;
+- no run request has waited more than an hour (`stock_analysis` takes them every 15 minutes).
 
 A failed check fails the workflow, and GitHub emails the repository owner.
 
@@ -81,7 +112,7 @@ A failed check fails the workflow, and GitHub emails the repository owner.
 
 Two tables (migration `011`, [`DATABASE.md`](DATABASE.md)):
 
-- `ops_pipeline_run`: one row per DAG run: `pipeline` (`stock_nightly`, `stock_quotes`),
+- `ops_pipeline_run`: one row per DAG run: `pipeline` (`stock_nightly`, `stock_analysis`, `stock_quotes`),
   `run_key` (Airflow's run id), `run_date` (the trading day), `started_at`, `ready_at`,
   `finished_at`, `status` (`running` → `ready` → `ok`, or `failed`), `host`.
 - `ops_pipeline_step`: one row per step and run: `status` (`ok`, `waiting`, `failed`), the
@@ -93,18 +124,23 @@ FROM ops_pipeline_run r JOIN ops_pipeline_step s USING (run_id)
 ORDER BY r.run_id DESC, s.at;
 ```
 
-## The Claude session
+## Claude's analysis
 
-It keeps its own schedule: 00:00 Italy time, Tuesday to Saturday. It waits up to an hour for
-the newest price. The marker tells it more:
+Airflow starts it; it has no schedule of its own (issue #60). The routine's instructions are
+[`claude/instructions/nightly_analysis.md`](../claude/instructions/nightly_analysis.md); the
+payload Airflow sends holds `mode: analysis`, `run_key` and `trading_day`. Claude reads the
+standing guide, the numbers and the earlier analyses, saves one analysis per subject and
+submits the run, all through the application, with the nightly key (`NIGHTLY_API_KEY`): it
+cannot change who gets the email. The whole run, step by step, is in
+[`ANALYSIS_RUN.md`](ANALYSIS_RUN.md). Where a run stands:
 
 ```bash
-uv run python -m stock_analysis.pipeline marker   # exit 0 = ready; 3 = not yet; 4 = the run failed
+uv run python -m claude app run "RUN_KEY"                     # subjects, saved, missing
+uv run python -m stock_analysis.pipeline check-analysis RUN_KEY # exit 0 submitted, 3 not yet, 4 failed
 ```
 
-A failed run goes at the top of its email ([`EVENING_RUN.md`](EVENING_RUN.md), step 1). In
-summer 00:00 Italy time is 22:00 UTC, before the night starts at 22:30 UTC; the session's own
-wait for the price is what covers that.
+`out_analysis_run` keeps when Claude was started (`fired_at`) and the session's address
+(`session_url`), so a run that ran out of time can be opened and read.
 
 ## Where it runs
 
@@ -161,8 +197,9 @@ itself succeeded. So (`orchestration/plugins/stock_orch/azure_jobs.py`):
 - a refusal (no permission, wrong address) still fails: a start at once, the wait after 10
   polls in a row. A run that Azure reports as failed fails the task, as before.
 
-`wait_for_evening` likewise asks GitHub again at its next poll; 12 unanswered polls in a row
-(2 hours) fail it.
+`wait_for_analysis` likewise asks the database again at its next poll; 12 unanswered polls
+in a row fail it. `start_claude` is retried (3 times, waiting longer each time) when the
+routine's service is busy or doesn't answer.
 
 ## Rerunning a failed night
 
@@ -177,8 +214,9 @@ az vm run-command invoke -g stock-rg -n airflow-vm --command-id RunShellScript -
    -s 2026-11-19T00:00:00+00:00 -e 2026-11-24T00:00:00+00:00 --only-failed --downstream --yes"
 ```
 
-`wait_for_evening` then looks for that night's own session commit and accepts any later
-successful Pages run, so an old night can pass days later. The audit (`pipeline-watch.yml`,
+Clearing `start_claude` with the tasks after it gives the run a new Claude session when the
+last one ran out of time; a run already submitted is not started again, so clearing from
+`render` on only rebuilds the reports. The audit (`pipeline-watch.yml`,
 also started by hand with `gh workflow run pipeline-watch.yml`) reads the run log.
 
 ## Checks
@@ -187,7 +225,14 @@ also started by hand with `gh workflow run pipeline-watch.yml`) reads the run lo
   local test database, GitHub and Brevo mocked with `respx`, and a test that the module
   imports without pandas or SQLAlchemy.
 - `orchestration/tests/` runs in the Airflow image: the job operator and its trigger, the
-  evening trigger, the UI's firewall rule, and the DAGs' task order.
+  analysis trigger, the evening trigger, the UI's firewall rule, and both DAGs' task order.
+- Claude's steps (`tests/test_pipeline.py`): opening a run, the routine call (its headers and
+  payload, no second session, a new one after the time ran out, retry on a busy service, a
+  refusal), the wait, the report check, taking requests, the request audit, holidays.
+- The DAGs run end to end with every outside call stubbed (`dag.test()` in the Airflow image,
+  2026-12-12): a trading night, a night after a holiday (the analysis skipped, the night
+  `ok`), a request with and without `recompute`, no request (the run stops), and a failed
+  report check (`finish` not reached).
 
   ```bash
   docker compose -f orchestration/compose.yaml run --rm --no-deps --entrypoint bash airflow-scheduler \
@@ -229,6 +274,9 @@ evening: never before (nothing would run) and never after (everything would run 
    first night.
 6. Turn the audit on: `gh variable set PIPELINE_WATCH --body on`. It checks from the next
    3-hour slot on.
+
+Issue #60 added Claude's analysis and the report job to the night; its own switch is in
+[`ANALYSIS_RUN.md`](ANALYSIS_RUN.md), "The switch".
 
 ## Not done yet
 

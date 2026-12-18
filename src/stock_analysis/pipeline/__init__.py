@@ -388,6 +388,193 @@ def check_evening(
     return Result(NOT_YET, f"Waiting for the Pages run of {sha[:7]}", detail)
 
 
+# ---------------------------------------------------------------- Claude's analysis (#60)
+
+MARKET, SUMMARIES = "market", "summaries"
+ROUTINE_BETA = "experimental-cc-routine-2026-04-01"
+
+
+def analysis_subjects(conn, wanted: list[str] | None = None) -> list[str]:
+    """The market, the watch list's stocks in their order, the summaries; `wanted` keeps only
+    those (a request for some stocks). Anything not on the list is left out."""
+    symbols = [
+        r["symbol"] for r in rows(conn, "SELECT symbol FROM user_watchlist ORDER BY position")
+    ]
+    every = [MARKET, *symbols, SUMMARIES]
+    return [s for s in every if s in set(wanted)] if wanted else every
+
+
+def analysis_row(conn, run_key: str) -> dict | None:
+    return one(conn, "SELECT * FROM out_analysis_run WHERE run_key = %(k)s", {"k": run_key})
+
+
+def open_analysis(
+    conn, run_key: str, trading_day: dt.date, subjects: list[str], now: dt.datetime
+) -> dict:
+    """The run Claude fills (made once; a retry keeps it and its subjects)."""
+    if not subjects:
+        raise ValueError("An analysis run needs at least one subject")
+    rows(
+        conn,
+        "INSERT INTO out_analysis_run (run_key, trading_day, subjects_json, opened_at) "
+        "VALUES (%(k)s, %(d)s, %(s)s, %(t)s) ON CONFLICT (run_key) DO NOTHING",
+        {"k": run_key, "d": trading_day, "s": json.dumps(subjects), "t": now},
+    )
+    return analysis_row(conn, run_key)
+
+
+def fire_claude(conn, run_key: str, now: dt.datetime, cfg: dict, client: httpx.Client) -> Result:
+    """Start the Claude routine for an open run (CLAUDE_ROUTINE_URL, CLAUDE_ROUTINE_TOKEN).
+
+    Not again when the run is submitted, or when a session started less than `wait_hours`
+    ago is still on it; a run whose session ran out of time gets a new one (the task cleared
+    in Airflow). An unanswered call or a busy service raises, so the task's retry asks again;
+    a refusal fails."""
+    run = analysis_row(conn, run_key)
+    if run is None:
+        raise LookupError(f"No analysis run {run_key!r}: open it first")
+    if run["submitted_at"]:
+        return Result(DONE, "Already submitted: Claude is not started again", {})
+    wait = dt.timedelta(hours=cfg["analysis"]["wait_hours"])
+    if run["session_id"] and run["fired_at"] and now - run["fired_at"] < wait:
+        detail = {"session_url": run["session_url"]}
+        return Result(DONE, f"Claude is already on it since {run['fired_at']}", detail)
+    url, token = os.environ.get("CLAUDE_ROUTINE_URL"), os.environ.get("CLAUDE_ROUTINE_TOKEN")
+    if not (url and token):
+        return Result(
+            FAILED, "No CLAUDE_ROUTINE_URL or CLAUDE_ROUTINE_TOKEN: Claude can't be started", {}
+        )
+    rows(
+        conn,
+        "UPDATE out_analysis_run SET fired_at = %(t)s, session_id = NULL, session_url = NULL "
+        "WHERE run_key = %(k)s",
+        {"t": now, "k": run_key},
+    )
+    text = f"mode: analysis\nrun_key: {run_key}\ntrading_day: {run['trading_day']}"
+    r = client.post(
+        url,
+        json={"text": text},
+        headers={
+            "Authorization": f"Bearer {token}",
+            "anthropic-beta": ROUTINE_BETA,
+            "anthropic-version": "2023-06-01",
+        },
+        timeout=60,
+    )
+    if r.status_code in (408, 429) or r.status_code >= 500:
+        r.raise_for_status()  # passes by itself: the task's retry asks again
+    if r.status_code >= 400:
+        return Result(FAILED, f"The routine refused to start ({r.status_code}): {r.text[:300]}", {})
+    body = r.json()
+    session_id, session_url = (
+        body.get("claude_code_session_id"),
+        body.get("claude_code_session_url"),
+    )
+    rows(
+        conn,
+        "UPDATE out_analysis_run SET session_id = %(i)s, session_url = %(u)s WHERE run_key = %(k)s",
+        {"i": session_id, "u": session_url, "k": run_key},
+    )
+    return Result(DONE, f"Claude started: {session_url}", {"session_url": session_url})
+
+
+def check_analysis(conn, run_key: str, now: dt.datetime, cfg: dict) -> Result:
+    """Claude submitted the run, or is still within `wait_hours` of being started."""
+    run = analysis_row(conn, run_key)
+    if run is None:
+        return Result(FAILED, f"No analysis run {run_key}", {})
+    subjects = json.loads(run["subjects_json"])
+    saved = {
+        r["subject"]
+        for r in rows(
+            conn, "SELECT subject FROM out_analysis WHERE run_key = %(k)s", {"k": run_key}
+        )
+    }
+    missing = [s for s in subjects if s not in saved]
+    detail = {"session_url": run["session_url"], "missing": missing}
+    if run["submitted_at"]:
+        note = f": {run['submit_note']}" if run["submit_note"] else ""
+        return Result(DONE, f"Claude submitted {len(subjects)} analyses{note}", detail)
+    if run["fired_at"] is None:
+        return Result(FAILED, "Claude was never started for this run", detail)
+    if (now - run["fired_at"]).total_seconds() / 3600 >= cfg["analysis"]["wait_hours"]:
+        left = f"; not saved: {', '.join(missing)}" if missing else "; all saved, not submitted"
+        return Result(
+            FAILED,
+            f"Claude did not submit within {cfg['analysis']['wait_hours']} hours{left}. "
+            f"Session: {run['session_url'] or 'unknown'}",
+            detail,
+        )
+    return Result(NOT_YET, f"{len(saved)} of {len(subjects)} analyses saved", detail)
+
+
+def check_report(conn, run_key: str) -> Result:
+    """After the email: the run was rendered and emailed, and nothing failed on the way (a
+    report that could not be made, a check that failed behind the reports). The email still
+    went out with the failures listed; this tells Babak through the alert."""
+    run = analysis_row(conn, run_key)
+    if run is None or run["report_json"] is None:
+        return Result(FAILED, "The reports were not rendered", {})
+    report = json.loads(run["report_json"])
+    problems = list(report.get("failed") or []) + list(report.get("checks") or [])
+    detail = {"files": report.get("files", []), "problems": problems}
+    if run["emailed_at"] is None:
+        return Result(FAILED, "The reports were not emailed to everyone", detail)
+    if problems:
+        return Result(FAILED, "Reports emailed, but: " + "; ".join(problems), detail)
+    return Result(DONE, f"{len(detail['files'])} reports rendered and emailed", detail)
+
+
+def take_request(conn, run_key: str, now: dt.datetime, manual: dict | None = None) -> dict | None:
+    """The request this run works on: the one it took already (a retry), the one started by
+    hand (`manual`: kind, subjects, reason from the trigger's settings), or the oldest one
+    not taken. None: nothing to do."""
+    taken = one(conn, "SELECT * FROM ops_run_request WHERE run_key = %(k)s", {"k": run_key})
+    if taken is None and manual is not None:
+        taken = one(
+            conn,
+            "INSERT INTO ops_run_request (at, by, kind, subjects_json, reason, taken_at, "
+            "run_key) VALUES (%(t)s, 'airflow', %(kind)s, %(s)s, %(r)s, %(t)s, %(k)s) "
+            "RETURNING *",
+            {
+                "t": now,
+                "kind": manual.get("kind") or "analysis",
+                "s": json.dumps(
+                    [
+                        s.lower() if s.lower() in (MARKET, SUMMARIES) else s.upper()
+                        for s in map(str, manual.get("subjects") or [])
+                    ]
+                ),
+                "r": manual.get("reason") or "Started by hand in Airflow",
+                "k": run_key,
+            },
+        )
+    if taken is None:
+        taken = one(
+            conn,
+            "UPDATE ops_run_request SET taken_at = %(t)s, run_key = %(k)s WHERE request_id = "
+            "(SELECT request_id FROM ops_run_request WHERE taken_at IS NULL ORDER BY request_id "
+            "LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING *",
+            {"t": now, "k": run_key},
+        )
+    if taken is None:
+        return None
+    return {
+        "request_id": taken["request_id"],
+        "kind": taken["kind"],
+        "subjects": json.loads(taken["subjects_json"]),
+        "reason": taken["reason"],
+        "by": taken["by"],
+    }
+
+
+def is_session_day(run: dict) -> bool:
+    """The night follows a US trading session: the run's trading day (its run_date, the last
+    close when it started) is the day it started. On an NYSE holiday it is the day before,
+    whose analysis was done the night before."""
+    return run["run_date"] == _naive(run["started_at"]).date()
+
+
 # ---------------------------------------------------------------- reading the log
 
 
@@ -432,6 +619,17 @@ def audit_quotes(found: list[dict], now: dt.datetime, cfg: dict) -> Result:
         f"No ok quotes run since {stamp(limit)} UTC: is Airflow or the quotes job down?",
         {},
     )
+
+
+def audit_requests(waiting: list[dict], now: dt.datetime, cfg: dict) -> Result:
+    """No run request has waited longer than `request_max_wait_hours` (config [analysis]):
+    the stock_analysis DAG takes them every 15 minutes. `waiting`: requests not taken."""
+    limit = now - dt.timedelta(hours=cfg["analysis"]["request_max_wait_hours"])
+    old = [r for r in waiting if _naive(r["at"]) < limit]
+    if old:
+        ids = ", ".join(str(r["request_id"]) for r in old)
+        return Result(FAILED, f"Run requests waiting since before {stamp(limit)} UTC: {ids}", {})
+    return Result(DONE, f"{len(waiting)} run requests waiting, none for long", {})
 
 
 def _naive(value) -> dt.datetime:

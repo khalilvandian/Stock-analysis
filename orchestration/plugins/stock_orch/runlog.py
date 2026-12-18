@@ -59,6 +59,54 @@ def set_status(run_key: str, step: str, status: str, message: str, closing: bool
     return message
 
 
+def session_day(run_key: str) -> bool:
+    """False on the night after an NYSE holiday's (non-)session: no analysis then."""
+    with p.connect() as conn:
+        run = p.run_row(conn, run_key)
+        ok = p.is_session_day(run)
+        message = (
+            f"Trading day {run['run_date']}: Claude's analysis runs"
+            if ok
+            else f"No US session on {p._naive(run['started_at']).date()}: no analysis tonight"
+        )
+        p.log_step(conn, run_key, "session_day", p.Result(p.DONE, message), p.utcnow())
+    return ok
+
+
+def take_request(run_key: str, manual: dict | None) -> dict | None:
+    """The run request this run works on (a manual trigger makes its own), or None."""
+    with p.connect() as conn:
+        return p.take_request(conn, run_key, p.utcnow(), manual)
+
+
+def start_claude(run_key: str, step: str, subjects: list[str] | None = None) -> str:
+    """Open the analysis run (the watch list's subjects, or `subjects`) and start Claude.
+    An unanswered call raises, so the task's retry asks again; a refusal fails at once."""
+    now, cfg = p.utcnow(), p.load_config()
+    with p.connect() as conn:
+        day = p.run_row(conn, run_key)["run_date"]
+        chosen = p.analysis_subjects(conn, subjects)
+        if not chosen:
+            result = p.Result(p.FAILED, f"None of {subjects} is on the watch list", {})
+        else:
+            p.open_analysis(conn, run_key, day, chosen, now)
+            with httpx.Client() as client:
+                result = p.fire_claude(conn, run_key, now, cfg, client)
+        p.log_step(conn, run_key, step, result, p.utcnow())
+    if result.code != p.DONE:
+        raise AirflowFailException(result.message)
+    return result.message
+
+
+def check_report(run_key: str, step: str) -> str:
+    with p.connect() as conn:
+        result = p.check_report(conn, run_key)
+        p.log_step(conn, run_key, step, result, p.utcnow())
+    if result.code != p.DONE:
+        raise AirflowFailException(result.message)
+    return result.message
+
+
 def publish_site(run_key: str, step: str) -> str:
     with httpx.Client() as client:
         result = p.publish_site(p.load_config(), client)

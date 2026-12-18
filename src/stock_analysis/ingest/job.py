@@ -9,7 +9,7 @@ One run:
    "too many requests", too many fail in a row, or the run's time is up;
 3. rebuilds the core layer if anything was stored, and takes the day's coverage snapshot;
 4. runs the nightly analyses (stock_analysis.nightly: the screener, the watch list's and the
-   market report's numbers) for the evening run to read.
+   market report's numbers) for Claude's analysis to read.
 
 The mode is "backfill" until the universe is complete (config/coverage.toml), then
 "maintain": smaller budgets and the refresh intervals of that mode. Every run is a row in
@@ -464,7 +464,7 @@ def _run_job(
             summary["coverage_error"] = repr(exc)[:500]
             status = "partial"
     if do_build and do_nightly and config.get("nightly", False):
-        # The evening run's numbers, computed here so the scheduled session only reads them
+        # The numbers Claude's analysis reads, computed here so the session only reads them
         # (stock_analysis.nightly): the screener, the watch list, the market report.
         from .. import nightly
         from ..data import DbData

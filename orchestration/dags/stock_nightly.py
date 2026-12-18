@@ -1,25 +1,29 @@
-"""stock_nightly: the weekday night after the US close (issue #30, docs/ORCHESTRATION.md).
+"""stock_nightly: the weekday night after the US close (issues #30, #60, docs/ORCHESTRATION.md).
 
-Airflow runs every piece as a task; the Azure jobs have no schedule of their own. Each heavy
-step is its own run of the job `stock-ingest`, so a failure reruns only that step.
+Airflow runs every piece as a task; the Azure jobs and the Claude routine have no schedule of
+their own. Each heavy step is its own run of the job `stock-ingest`, so a failure reruns only
+that step.
 
     start → fetch → check_fetch → build → check_build, then in parallel:
-        quality                                         ─┐
-        coverage ─────────────────────┐                  ├→ finish
-        nightly → check_nightly ──────┴→ publish_site    ─┤
-        check_prices → mark_ready → wait_for_evening     ─┘
+        quality                                                            ─┐
+        coverage ─────────────────────┐                                     │
+        nightly → check_nightly ──────┴→ publish_site                       ├→ finish
+                        └──────────┐                                        │
+        check_prices → mark_ready  ├→ session_day → start_claude → ...      │
+                  └────────────────┘      ... → publish_reports            ─┘
 
 - fetch: `db ingest --no-build --no-site`: the sources into the raw layer (ops_run).
 - build: `db build`: the core layer from what changed (core_build).
 - quality: `db check`: the database's own checks; a FAIL fails the task.
 - coverage: `db coverage`: the day's coverage snapshot, shown on the site's Data page.
 - nightly: `db nightly`: the screener, the watch list's numbers and the market numbers, which
-  the Claude session reads.
+  Claude reads.
 - check_*: SQL on what the step stored (stock_analysis.pipeline), recorded in
   ops_pipeline_step; a failed check fails at once (no retry).
-- mark_ready: the marker the Claude session can read (python -m stock_analysis.pipeline marker).
-- wait_for_evening: the Claude session (its own schedule, 00:00 Italy time) committed
-  "Watch list analyses ..." and the site published it; waited for in the triggerer.
+- mark_ready: the run's status `ready` (the data is checked).
+- session_day: skips Claude's analysis after an NYSE holiday (no session to analyse); the
+  steps after it are skipped and the night still finishes ok.
+- start_claude ... publish_reports: Claude's analysis and its reports (stock_orch.steps).
 - publish_site: the Pages workflow, once the coverage and the nightly numbers are stored.
 
 A failure (a job run that failed after its retries, a failed check, a wait that ran out)
@@ -33,11 +37,9 @@ from datetime import datetime, timedelta
 from airflow.sdk import dag, task
 from airflow.timetables.trigger import CronTriggerTimetable
 from stock_orch import runlog
-from stock_orch.azure_jobs import ContainerAppJobOperator
-from stock_orch.github import WaitForEveningOperator
+from stock_orch.steps import analysis_steps, job_step
 
 KEY = "{{ run_id }}"  # Airflow's run id: the run log's run_key
-JOB = "stock-ingest"  # one image, one job: each step is a run with its own command
 
 DEFAULTS = {
     "retries": 2,
@@ -47,27 +49,16 @@ DEFAULTS = {
 }
 
 
-def job_step(task_id: str, args: list[str], hours: float, retries: int = 1):
-    return ContainerAppJobOperator(
-        task_id=task_id,
-        job=JOB,
-        args=args,
-        run_key=KEY,
-        execution_timeout=timedelta(hours=hours),
-        retries=retries,
-    )
-
-
 @dag(
     dag_id="stock_nightly",
-    description="Weekday night: fetch, build, quality, coverage, nightly analyses, the session",
+    description="Weekday night: fetch, build, checks, nightly numbers, Claude's analysis, reports",
     schedule=CronTriggerTimetable("30 22 * * 1-5", timezone="UTC"),
     start_date=datetime(2026, 11, 19),
     catchup=False,
     max_active_runs=1,
-    dagrun_timeout=timedelta(hours=10),
+    dagrun_timeout=timedelta(hours=14),
     default_args=DEFAULTS,
-    tags=["stock", "issue-30"],
+    tags=["stock", "issue-30", "issue-60"],
     doc_md=__doc__,
 )
 def stock_nightly():
@@ -99,27 +90,35 @@ def stock_nightly():
     def publish_site(key: str) -> str:
         return runlog.publish_site(key, "publish_site")
 
-    @task
+    @task.short_circuit(ignore_downstream_trigger_rules=False)
+    def session_day(key: str) -> bool:
+        return runlog.session_day(key)
+
+    @task(trigger_rule="none_failed")  # a skipped analysis (a holiday) still finishes ok
     def finish(key: str) -> str:
         return runlog.set_status(key, "finish", "ok", "Run finished ok", closing=True)
 
-    fetch = job_step("fetch", ["ingest", "--no-build", "--no-site"], hours=3)
-    build = job_step("build", ["build"], hours=1.5)
-    quality = job_step("quality", ["check"], hours=0.5)
-    coverage = job_step("coverage", ["coverage"], hours=0.5)
-    nightly = job_step("nightly", ["nightly"], hours=1)
-    evening = WaitForEveningOperator(task_id="wait_for_evening", run_key=KEY, retries=0)
+    fetch = job_step("fetch", ["ingest", "--no-build", "--no-site"], 3, KEY)
+    build = job_step("build", ["build"], 1.5, KEY)
+    quality = job_step("quality", ["check"], 0.5, KEY)
+    coverage = job_step("coverage", ["coverage"], 0.5, KEY)
+    nightly = job_step("nightly", ["nightly"], 1, KEY)
 
     built = check_build(KEY)
+    numbers = check_nightly(KEY)
+    ready = mark_ready(KEY)
     site = publish_site(KEY)
+    day = session_day(KEY)
+    claude, reports = analysis_steps(KEY)
     done = finish(KEY)
 
     start(KEY) >> fetch >> check_fetch(KEY) >> build >> built
     built >> [quality, coverage, nightly]
-    nightly >> check_nightly(KEY) >> site
+    nightly >> numbers >> site
     coverage >> site
-    built >> check_prices(KEY) >> mark_ready(KEY) >> evening
-    [quality, site, evening] >> done
+    built >> check_prices(KEY) >> ready
+    [ready, numbers] >> day >> claude
+    [quality, site, reports] >> done
 
 
 stock_nightly()

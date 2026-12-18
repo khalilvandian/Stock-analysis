@@ -311,3 +311,197 @@ def test_quotes_check_reads_the_run_just_started(conn) -> None:
     quote_fetch(conn, "2026-11-18T15:06:10", "error", None, "HTTP 503")
     failed = p.check_quotes(conn, started)
     assert failed.code == p.FAILED and "HTTP 503" in failed.message
+
+
+# ---------------------------------------------------------------- Claude's analysis (#60)
+
+ROUTINE = "https://api.anthropic.com/v1/claude_code/routines/trig_test/fire"
+FIRED = T(2026, 11, 19, 1, 0)
+
+
+def test_session_day_skips_the_night_after_an_nyse_holiday() -> None:
+    assert p.is_session_day(
+        {"run_date": dt.date(2026, 11, 25), "started_at": T(2026, 11, 25, 22, 30)}
+    )
+    # Thanksgiving: the last close is the day before, analysed the night before
+    assert not p.is_session_day(
+        {"run_date": dt.date(2026, 11, 25), "started_at": T(2026, 11, 26, 22, 30)}
+    )
+
+
+def test_request_audit_fails_on_a_request_left_waiting() -> None:
+    now = T(2026, 11, 19, 12, 0)
+    assert p.audit_requests([], now, CFG).code == p.DONE
+    assert (
+        p.audit_requests([{"request_id": 1, "at": T(2026, 11, 19, 11, 30)}], now, CFG).code
+        == p.DONE
+    )
+    late = p.audit_requests([{"request_id": 7, "at": T(2026, 11, 19, 10, 0)}], now, CFG)
+    assert late.code == p.FAILED and "7" in late.message
+
+
+def watchlist(c, *symbols: str) -> None:
+    for i, s in enumerate(symbols, 1):
+        sql(
+            c,
+            "INSERT INTO user_watchlist (symbol, position) VALUES (%(s)s, %(i)s)",
+            {"s": s, "i": i},
+        )
+
+
+@pytest.fixture()
+def routine(monkeypatch):
+    monkeypatch.setenv("CLAUDE_ROUTINE_URL", ROUTINE)
+    monkeypatch.setenv("CLAUDE_ROUTINE_TOKEN", "sk-test")
+
+
+def fired(session: str = "session_01A") -> httpx.Response:
+    return httpx.Response(
+        200,
+        json={
+            "type": "routine_fire",
+            "claude_code_session_id": session,
+            "claude_code_session_url": f"https://claude.ai/code/{session}",
+        },
+    )
+
+
+def test_subjects_follow_the_watch_list(conn) -> None:
+    watchlist(conn, "UBER", "GOOGL")
+    assert p.analysis_subjects(conn) == ["market", "UBER", "GOOGL", "summaries"]
+    assert p.analysis_subjects(conn, ["GOOGL", "XXX"]) == ["GOOGL"]
+
+
+def test_open_analysis_once(conn) -> None:
+    run = p.open_analysis(conn, "k1", dt.date(2026, 11, 18), ["market"], FIRED)
+    again = p.open_analysis(conn, "k1", dt.date(2026, 11, 18), ["market", "AAA"], FIRED)
+    assert json.loads(again["subjects_json"]) == ["market"] == json.loads(run["subjects_json"])
+    with pytest.raises(ValueError):
+        p.open_analysis(conn, "k2", dt.date(2026, 11, 18), [], FIRED)
+
+
+def test_fire_claude_sends_the_payload_and_keeps_the_session(conn, routine, respx_mock) -> None:
+    p.open_analysis(
+        conn, "scheduled__2026-11-18T22:30:00+00:00", dt.date(2026, 11, 18), ["market"], FIRED
+    )
+    call = respx_mock.post(ROUTINE).mock(return_value=fired())
+    with httpx.Client() as client:
+        result = p.fire_claude(conn, "scheduled__2026-11-18T22:30:00+00:00", FIRED, CFG, client)
+    assert result.code == p.DONE and "session_01A" in result.message
+    sent = call.calls.last.request
+    assert sent.headers["authorization"] == "Bearer sk-test"
+    assert sent.headers["anthropic-beta"] == p.ROUTINE_BETA
+    text = json.loads(sent.content)["text"]
+    assert text == (
+        "mode: analysis\nrun_key: scheduled__2026-11-18T22:30:00+00:00\ntrading_day: 2026-11-18"
+    )
+    row = p.analysis_row(conn, "scheduled__2026-11-18T22:30:00+00:00")
+    assert row["fired_at"] == FIRED and row["session_id"] == "session_01A"
+    # a retry while that session is on it doesn't start a second one
+    with httpx.Client() as client:
+        again = p.fire_claude(conn, "scheduled__2026-11-18T22:30:00+00:00", FIRED, CFG, client)
+    assert again.code == p.DONE and call.call_count == 1
+    # once its time ran out (the task cleared in Airflow), a new session
+    later = FIRED + dt.timedelta(hours=CFG["analysis"]["wait_hours"])
+    respx_mock.post(ROUTINE).mock(return_value=fired("session_01B"))
+    with httpx.Client() as client:
+        p.fire_claude(conn, "scheduled__2026-11-18T22:30:00+00:00", later, CFG, client)
+    assert (
+        p.analysis_row(conn, "scheduled__2026-11-18T22:30:00+00:00")["session_id"] == "session_01B"
+    )
+
+
+def test_fire_claude_never_after_the_submit(conn, routine, respx_mock) -> None:
+    p.open_analysis(conn, "k", dt.date(2026, 11, 18), ["market"], FIRED)
+    sql(conn, "UPDATE out_analysis_run SET submitted_at = %(t)s", {"t": FIRED})
+    call = respx_mock.post(ROUTINE).mock(return_value=fired())
+    with httpx.Client() as client:
+        assert p.fire_claude(conn, "k", FIRED, CFG, client).code == p.DONE
+    assert call.call_count == 0
+
+
+def test_fire_claude_retries_a_busy_service_and_fails_a_refusal(conn, routine, respx_mock) -> None:
+    p.open_analysis(conn, "k", dt.date(2026, 11, 18), ["market"], FIRED)
+    respx_mock.post(ROUTINE).mock(return_value=httpx.Response(529, text="overloaded"))
+    with httpx.Client() as client, pytest.raises(httpx.HTTPStatusError):
+        p.fire_claude(conn, "k", FIRED, CFG, client)
+    assert p.analysis_row(conn, "k")["session_id"] is None  # the task's retry fires again
+    respx_mock.post(ROUTINE).mock(return_value=httpx.Response(401, text="bad token"))
+    with httpx.Client() as client:
+        refused = p.fire_claude(conn, "k", FIRED, CFG, client)
+    assert refused.code == p.FAILED and "401" in refused.message
+
+
+def test_fire_claude_needs_the_settings(conn, monkeypatch) -> None:
+    monkeypatch.delenv("CLAUDE_ROUTINE_URL", raising=False)
+    p.open_analysis(conn, "k", dt.date(2026, 11, 18), ["market"], FIRED)
+    with httpx.Client() as client:
+        assert p.fire_claude(conn, "k", FIRED, CFG, client).code == p.FAILED
+
+
+def save(c, key: str, subject: str) -> None:
+    sql(c, "INSERT INTO out_analysis (run_key, subject, reviewed, sections_json, saved_at, "
+        "saved_by) VALUES (%(k)s, %(s)s, '2026-11-19', '{}', %(t)s, 'claude')",
+        {"k": key, "s": subject, "t": FIRED})  # fmt: skip
+
+
+def test_check_analysis_waits_for_the_submit(conn) -> None:
+    p.open_analysis(conn, "k", dt.date(2026, 11, 18), ["market", "AAA"], FIRED)
+    assert p.check_analysis(conn, "k", FIRED, CFG).code == p.FAILED  # never started
+    sql(
+        conn,
+        "UPDATE out_analysis_run SET fired_at = %(t)s, session_url = 'https://x/s'",
+        {"t": FIRED},
+    )
+    save(conn, "k", "market")
+    waiting = p.check_analysis(conn, "k", FIRED + dt.timedelta(hours=1), CFG)
+    assert waiting.code == p.NOT_YET and waiting.message == "1 of 2 analyses saved"
+    late = p.check_analysis(conn, "k", FIRED + dt.timedelta(hours=5), CFG)
+    assert late.code == p.FAILED and "AAA" in late.message and "https://x/s" in late.message
+    save(conn, "k", "AAA")
+    sql(
+        conn,
+        "UPDATE out_analysis_run SET submitted_at = %(t)s, submit_note = 'calm day'",
+        {"t": FIRED},
+    )
+    done = p.check_analysis(conn, "k", FIRED + dt.timedelta(hours=5), CFG)
+    assert done.code == p.DONE and "calm day" in done.message
+    assert p.check_analysis(conn, "nope", FIRED, CFG).code == p.FAILED
+
+
+def test_check_report_after_the_email(conn) -> None:
+    p.open_analysis(conn, "k", dt.date(2026, 11, 18), ["market"], FIRED)
+    assert p.check_report(conn, "k").code == p.FAILED  # not rendered
+    report = {"files": ["market/a.pdf"], "failed": []}
+    sql(conn, "UPDATE out_analysis_run SET report_json = %(r)s", {"r": json.dumps(report)})
+    assert "not emailed" in p.check_report(conn, "k").message
+    sql(conn, "UPDATE out_analysis_run SET emailed_at = %(t)s", {"t": FIRED})
+    assert p.check_report(conn, "k").code == p.DONE
+    report["checks"] = ["site: stale"]
+    sql(conn, "UPDATE out_analysis_run SET report_json = %(r)s", {"r": json.dumps(report)})
+    bad = p.check_report(conn, "k")
+    assert bad.code == p.FAILED and "site: stale" in bad.message
+
+
+def test_take_request_oldest_first_once(conn) -> None:
+    for reason in ("first", "second"):
+        sql(
+            conn,
+            "INSERT INTO ops_run_request (at, by, kind, subjects_json, reason) "
+            "VALUES (%(t)s, 'claude', 'analysis', '[\"AAA\"]', %(r)s)",
+            {"t": FIRED, "r": reason},
+        )
+    a = p.take_request(conn, "run-a", FIRED)
+    assert a["reason"] == "first" and a["subjects"] == ["AAA"]
+    assert p.take_request(conn, "run-a", FIRED)["request_id"] == a["request_id"]  # a retry
+    assert p.take_request(conn, "run-b", FIRED)["reason"] == "second"
+    assert p.take_request(conn, "run-c", FIRED) is None
+
+
+def test_take_request_by_hand_makes_its_own(conn) -> None:
+    manual = {"subjects": ["googl", "Market"], "kind": "recompute", "reason": "new results"}
+    r = p.take_request(conn, "manual__1", FIRED, manual)
+    assert (
+        r["subjects"] == ["GOOGL", "market"] and r["kind"] == "recompute" and r["by"] == "airflow"
+    )
+    assert p.take_request(conn, "manual__1", FIRED, manual)["request_id"] == r["request_id"]

@@ -1,6 +1,6 @@
-"""The nightly analyses (issue #33): everything the evening run used to compute, done on the
+"""The nightly analyses (issue #33): everything the old evening run computed, done on the
 server right after the ingest's build and stored in the database, so the scheduled Claude
-session only reads it, writes its interpretation and renders the PDFs.
+session only reads it and writes its interpretation (the report job renders the PDFs).
 
     python -m stock_analysis.db nightly [--target server-writer]   # by hand
     (the ingest job runs it after the build: `nightly = true` in config/ingest.toml)
@@ -13,7 +13,7 @@ session only reads it, writes its interpretation and renders the PDFs.
    -> out_market_numbers.
 
 The same functions compute a stock or the market on the fly when a stored result is missing
-or older than the last build (analysis/watchlist.py, analysis/market.py).
+or older than the last build (stock_analysis.report).
 """
 
 from __future__ import annotations
@@ -187,7 +187,9 @@ def key_numbers(d: dict) -> dict:
     # Equity stakes (stakes_per_share) are kept out of the P/E: the price paid for the
     # business is the price less the stakes, and the entry price adds them back.
     stakes = wl.number(stock.get("stakes_per_share"))
-    entry = stock["target_pe"] * eps + stakes if eps > 0 else np.nan
+    # target_pe is optional (Babak, 2026-11-12): blank or 0 means no target, no entry price
+    target = float(stock.get("target_pe") or np.nan)
+    entry = target * eps + stakes if eps > 0 and np.isfinite(target) else np.nan
     q = d["quarters"]
     eps_next = (
         eps - float(q.iloc[-4]) + d["next_estimate"]
@@ -203,13 +205,13 @@ def key_numbers(d: dict) -> dict:
         "pe_median_5y": float(yearly["pe"].tail(5).median()) if not yearly.empty else np.nan,
         "pe_low_10y": float(yearly["pe"].min()) if not yearly.empty else np.nan,
         "pe_high_10y": float(yearly["pe"].max()) if not yearly.empty else np.nan,
-        "target_pe": stock["target_pe"],
+        "target_pe": target,
         "entry_price": entry,
         "to_entry": entry / price - 1 if np.isfinite(entry) else np.nan,
         "next_report": d["next_report"].date().isoformat() if d["next_report"] is not None else "",
         "next_estimate": d["next_estimate"],
         "stakes_per_share": stakes,
-        "entry_after_next": stock["target_pe"] * eps_next + stakes if eps_next > 0 else np.nan,
+        "entry_after_next": target * eps_next + stakes if eps_next > 0 else np.nan,
     }
 
 
@@ -322,34 +324,7 @@ def market_numbers(data) -> dict:
     }
 
 
-# --- the watch list from the database ------------------------------------------------------
-
-
-def watch_list(data) -> list[dict]:
-    """The database's watch list (user_*), in the shape of config/watchlist.toml's stocks."""
-    w = data.watchlist()
-    peers = data.sql("SELECT symbol, peer, position FROM user_watchlist_peer ORDER BY position")
-    over = data.sql("SELECT symbol, reported, eps, reason FROM user_eps_override")
-    out = []
-    for r in w.sort_values("position").itertuples():
-        out.append(
-            {
-                "symbol": r.symbol,
-                "peers": peers.loc[peers["symbol"] == r.symbol, "peer"].tolist(),
-                "target_pe": wl.number(r.target_pe),
-                "target_note": wl.text(r.target_note),
-                "stakes_per_share": wl.number(r.stakes_per_share),
-                "eps_override": [
-                    {
-                        "reported": str(o.reported)[:10],
-                        "eps": float(o.eps),
-                        "reason": wl.text(o.reason),
-                    }
-                    for o in over[over["symbol"] == r.symbol].itertuples()
-                ],
-            }
-        )
-    return out
+# --- what the numbers depend on ------------------------------------------------------
 
 
 def stock_key(stock: dict) -> str:
@@ -542,7 +517,7 @@ def run(data, screener: bool = True) -> dict:
             summary["screener"] = {"screened": len(d), "listed": len(top)}
         except Exception as exc:  # noqa: BLE001 - the rest still runs
             summary["screener_error"] = repr(exc)[:300]
-    stock_list = watch_list(data)
+    stock_list = wl.load(data)
     done, failed, missing = compute_stocks(data, stock_list)
     keys = {s["symbol"]: stock_key(s) for s in stock_list}
     save_stock_numbers(

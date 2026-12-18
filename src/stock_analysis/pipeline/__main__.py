@@ -11,10 +11,13 @@ marker, which read the log through the web API.
     check-quotes RUN_KEY               the quotes run since then didn't fail
     ready RUN_KEY / finish RUN_KEY     status ready / ok
     wait-evening RUN_KEY               the Claude session's commit and the site (exit 3: not yet)
+    check-analysis RUN_KEY             Claude submitted the analysis run (exit 3: not yet)
+    check-report RUN_KEY               its reports were rendered and emailed without failures
     publish-site                       start the Pages workflow
     fail RUN_KEY STEP MESSAGE          status failed, and the alert email
     marker                             exit 0 when the last trading day's data is ready
-    audit                              exit 4 when the last trading day has no ok run
+    audit                              exit 4 when the last trading day has no ok run, the
+                                       quotes stopped or a run request waits too long
 
 Exit codes: 0 done, 3 not yet, 4 failed.
 """
@@ -34,11 +37,14 @@ from . import (
     alert,
     audit,
     audit_quotes,
+    audit_requests,
+    check_analysis,
     check_evening,
     check_ingest,
     check_nightly,
     check_prices,
     check_quotes,
+    check_report,
     connect,
     load_config,
     log_step,
@@ -52,7 +58,8 @@ from . import (
 
 COMMANDS = [
     "start", "check-ingest", "check-nightly", "check-prices", "check-quotes", "ready",
-    "finish", "wait-evening", "publish-site", "fail", "marker", "audit",
+    "finish", "wait-evening", "check-analysis", "check-report", "publish-site", "fail",
+    "marker", "audit",
 ]  # fmt: skip
 
 
@@ -86,7 +93,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "marker":
             results = [marker(nightly, now, cfg)]
         else:
-            results = [audit(nightly, now, cfg), audit_quotes(runs("stock_quotes"), now, cfg)]
+            waiting = data.sql(
+                "SELECT request_id, at FROM ops_run_request WHERE taken_at IS NULL"
+            ).to_dict("records")
+            results = [
+                audit(nightly, now, cfg),
+                audit_quotes(runs("stock_quotes"), now, cfg),
+                audit_requests(waiting, now, cfg),
+            ]
         for r in results:
             print(r.message)
         return max(r.code for r in results)
@@ -122,6 +136,11 @@ def main(argv: list[str] | None = None) -> int:
                 "ready": lambda: ("mark_ready", Result(DONE, "Data ready")),
                 "finish": lambda: ("finish", Result(DONE, "Pipeline run finished ok")),
                 "wait-evening": lambda: ("wait_for_evening", evening(started, now, cfg)),
+                "check-analysis": lambda: (
+                    "wait_for_analysis",
+                    check_analysis(conn, key, now, cfg),
+                ),
+                "check-report": lambda: ("check_report", check_report(conn, key)),
             }[args.command]()
             if args.command in ("ready", "finish"):
                 set_status(conn, key, "ready" if args.command == "ready" else "ok", now)

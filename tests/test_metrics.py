@@ -2,10 +2,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from stock_analysis import metrics
+from claude.tools import metrics
 
 ROOT = metrics.ROOT
-# Columns made at run time by analysis/screen.py rather than saved by sector.py
+# Columns made at run time by stock_analysis.screen rather than saved by sector.py
 SCREEN_COLUMNS = {"debt_score", "quality_score", "cheap_score", "total_score", "pe_rel", "ev_rel",
                   "pe_change_expected"}  # fmt: skip
 
@@ -44,7 +44,7 @@ def test_sector_columns_exist():
 
     d = metrics.load()
     header = set(stocks.row_columns())
-    screen_src = (ROOT / "analysis/screen.py").read_text()
+    screen_src = (ROOT / "src/stock_analysis/screen.py").read_text()
     for m in d["metric"]:
         col, _ = metrics._source(m, "sector")
         if col in SCREEN_COLUMNS:
@@ -110,6 +110,4 @@ def test_standardize_puts_best_at_100(d):
 
 
 def test_doc_is_up_to_date(d):
-    assert metrics.DOC.read_text() == metrics.doc(d) + "\n", (
-        "run: python -m stock_analysis.metrics doc"
-    )
+    assert metrics.DOC.read_text() == metrics.doc(d) + "\n", "run: python -m claude metrics doc"
