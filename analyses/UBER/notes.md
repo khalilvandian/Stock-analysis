@@ -1,37 +1,39 @@
 # Uber (UBER): Claude's notes
 
-Updated: 2026-12-18
+Updated: 2026-12-19
 
 The evening run copies these sections into the PDF. Every section carries a review date; the build stops if one was not reviewed for the run (docs/EVENING_RUN.md).
 
 ## Verdict
 
-<!-- reviewed 2026-12-18 -->
-**Below its proposed entry. At $58.9 (Dec 17 close) Uber trades at 18.9x non-GAAP earnings, for earnings growing 35-40% a year; the proposed entry is $62.40 (20x), 6% above the price. View: this is the level the plan names for buying in steps; the entry multiple is still unconfirmed.**
+<!-- reviewed 2026-12-19 -->
+**Below its proposed entry. At $59.8 (Dec 18 close) Uber trades at 19.2x non-GAAP earnings, for earnings growing 35-40% a year; the proposed entry is $62.40 (20x), 4% above the price. View: this is the level the plan names for buying in steps; the entry multiple is still unconfirmed.**
 
 ## Today
 
-<!-- reviewed 2026-12-18 -->
-Uber rose 1.1% on Dec 17 to $58.9, much less than the market. On Dec 17 the S&P 500 jumped 3.2% to 7,197, its second-largest gain of the year, and the Nasdaq 4.1%; Nvidia and AMD rose more than 11%, and jobless claims fell to 181,000, tied for the lowest since 1969 ([CNBC](https://www.cnbc.com/2026/12/16/stock-market-today-live-updates.html), [Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-thursday-december-17-dow-sp-500-nasdaq-lutnick-hearing-micron-earnings-on-deck-091548221.html)). I found no Uber news I could read; a Benzinga headline says Bill Ackman is betting on Uber despite robotaxis (not read, unsure). On Dec 16 Ackman wrote that the stocks he knows are "stupid cheap" ([CNBC](https://www.cnbc.com/2026/12/16/stock-market-today-live-updates.html)).
+<!-- reviewed 2026-12-19 -->
+Uber rose 1.5% on Dec 18 to $59.8, but fell 0.9% over a week in which the market rose 3.3%. On Dec 18 the S&P 500 rose 1.5% to 7,301, the Nasdaq 1.9% and the Dow 601 points, ending the best three-day run since April 2025 (S&P 500 +5.9%, Nasdaq +7.7% from Tuesday's close) ([CNBC](https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html), [Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-091524896.html)).
 
-**What it means for you:** the market's relief rally favoured chips and AI; Uber, seen as a robotaxi loser, lagged. It is 6% below the proposed entry.
+- **News:** Darden Restaurants (Olive Garden and other chains) signed an exclusive, long-term deal making Uber Eats its delivery partner, expanding a test with Uber Direct that began in 2024 ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-091524896.html)). Darden's shares rose about 6% after its results ([CNBC](https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html)). The full list of brands and the start date I could not read.
+
+**What it means for you:** an exclusive deal with the largest US sit-down restaurant group is a win for Delivery, the part of Uber that robotaxis do not threaten. The stock still lags the market on robotaxi fears; it is 4% below the proposed entry.
 
 ## Summary
 
-<!-- reviewed 2026-12-18 -->
-- **Cheap:** below the proposed entry; 18.9x non-GAAP earnings, fair for EPS growth of 35-40% a year.
+<!-- reviewed 2026-12-19 -->
+- **Cheap:** below the proposed entry; 19.2x non-GAAP earnings, fair for EPS growth of 35-40% a year.
 - **Strong:** operating income up about 30% a year, little capital spending (about $0.3bn a year) and modest net debt (about $10bn).
 - **Weak:** reported EPS is dominated by tax releases and revaluations of its stakes, so the own-history P/E is not a reliable guide.
 - **Uncertain:** whether robotaxis (Waymo, Tesla) bypass Uber's network or run on it.
 
 ## Business
 
-<!-- reviewed 2026-12-18 -->
+<!-- reviewed 2026-12-19 -->
 Uber runs ride-hailing (Mobility), food and grocery delivery (Delivery) and Freight in about 70 countries. Q2 2026 revenue was about $14.2bn; GAAP income from operations rose about 30% to $1.9bn and non-GAAP EPS rose 35% to $0.81. Uber holds stakes in Didi, Grab, Aurora, Delivery Hero and others, whose revaluations swing GAAP EPS by about $1.5bn a quarter either way; Q3 2025 also included a $4.9bn tax benefit. The adjusted EPS here is Uber's non-GAAP EPS (see `eps_override` in the config): about $3.12 over the last 12 months (Yahoo's figure includes the GAAP swings). Uber has been profitable only since 2023, so the 10-year P/E history is short and distorted.
 
 ## Risks
 
-<!-- reviewed 2026-12-18 -->
+<!-- reviewed 2026-12-19 -->
 - **Autonomous vehicles:** robotaxi operators could build their own networks instead of using Uber's.
 - **Competition:** DoorDash and Instacart in delivery, Lyft in US rides, local rivals abroad.
 - **Regulation:** driver employment status, and taxes and rules in many countries.
@@ -39,7 +41,8 @@ Uber runs ride-hailing (Mobility), food and grocery delivery (Delivery) and Frei
 
 ## News
 
-<!-- reviewed 2026-12-18 -->
+<!-- reviewed 2026-12-19 -->
+- 2026-12-18: Darden signed an exclusive, long-term deal making Uber Eats its delivery partner ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-091524896.html)).
 - 2026-12-16: ended a record nine-day losing streak after touching its lowest since August 2024 ([Crypto Briefing](https://cryptobriefing.com/uber-snaps-nine-day-losing-streak-robotaxi)).
 - 2026-12-15: fell 4.4% to a 52-week low on reports that Tesla's Cybercab undercut Uber by nearly 70% during surge pricing in Austin; Jefferies cut its target to $90 (Buy) on Dec 14 ([GuruFocus](https://www.gurufocus.com/news/9257737/why-uber-uber-stock-is-down-today-tesla-cybercab-pricing-concerns)).
 - 2026-12-13: Investing.com reported the CEO's $10m share purchase of Sept 10, at about $71 a share ([Investing.com](https://ca.investing.com/news/stock-market-news/uber-ceo-buys-10-million-in-company-stock-93CH-5011283)).
@@ -49,11 +52,10 @@ Uber runs ride-hailing (Mobility), food and grocery delivery (Delivery) and Frei
 - 2026-11-17: Zoox robotaxis went live on the Uber app in Las Vegas, with Uber and Zoox named MGM Resorts' rideshare partners; Uber and Momenta also started Germany's first robotaxi rides on the app, in Munich. The stock fell about 3% that morning on fears that robotaxi rivals will take trips or force lower prices ([Benzinga](https://www.benzinga.com/markets/tech/26/11/63287514/uber-riders-in-vegas-can-now-get-driverless-zoox-robotaxi), [TradingView](https://www.tradingview.com/news/gurufocus:877ed9690094b:0-uber-stocks-fall-2-87-even-as-zoox-robotaxis-go-live-on-its-vegas-app/), [electric-vehicles.com](https://eletric-vehicles.com/momenta/uber-starts-first-robotaxi-rides-in-germany-with-momenta-in-munich/)).
 - 2026-11-12: chief legal officer Tony West sold 35,800 shares ([MarketBeat](https://www.marketbeat.com/instant-alerts/price-uber-technologies-nyse-uber-stock-falls-46-heres-why-2026-11-19/)).
 - 2026-11-04: Q3 results: revenue $14.77bn (about $0.1bn above estimates); gross bookings +20% to $59.8bn; trips +16%; non-GAAP EPS $0.88 (+35%, a cent above consensus). GAAP EPS was $0.25 after a $476m equity revaluation loss, $484m of legal and regulatory reserves and $186m of restructuring. Q4 guide: gross bookings $63.25-65.25bn (+18-22%), non-GAAP EPS $0.95-0.99. About 700 driverless vehicles on the platform by year-end, over 2,000 in 2027. Buybacks slowed to $750m. The stock rose about 5% to about $70 (intraday).
-- 2026-08-05: Q2 results: revenue about $14.2bn (just below the estimate), non-GAAP EPS of $0.81 in line; GAAP EPS of $1.17 included a $1.6bn revaluation gain. Q3 non-GAAP EPS guidance of $0.84-0.88 was below the $0.89 consensus.
 
 ## What to watch
 
-<!-- reviewed 2026-12-18 -->
+<!-- reviewed 2026-12-19 -->
 - Q4 results around Feb 3, 2027: non-GAAP EPS against the $0.95-0.99 guide, and the 2027 outlook.
 - Robotaxi partnerships and how much of each ride Uber keeps (ongoing).
 - Gross bookings growth in Mobility and Delivery (ongoing).
