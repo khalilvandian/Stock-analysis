@@ -1,75 +1,75 @@
 # Market report: Claude's notes
 
-Updated: 2026-12-19
+Updated: 2026-12-22
 
 The evening run copies these sections into the market PDF. Every section carries a review date; the build stops if one was not reviewed for the run (docs/EVENING_RUN.md).
 
 ## Verdict
 
-<!-- reviewed 2026-12-19 -->
-**A third day up on Dec 18: the S&P 500 rose 1.5% to 7,301 and the Nasdaq 1.9%. Since Tuesday's close the S&P 500 is up 5.9% and the Nasdaq 7.7%, the best three-day run since April 2025. The S&P 500 is 6.6% below its high. Consumer sentiment rose to a 10-month high; Micron fell 6% despite record results.**
+<!-- reviewed 2026-12-22 -->
+**A fourth day up on Dec 21: the S&P 500 rose 0.7% to 7,349, its best four-day run since April 2025, and is now 6.0% below its high. Tech led again, helped by Alphabet's new Gemini model. The week is short: Wednesday's November inflation (PCE) is the main test before the Fed's January meeting.**
 
 ## Summary
 
-<!-- reviewed 2026-12-19 -->
-- **Indices (Dec 18 close):** S&P 500 7,301 (+1.5%), Nasdaq 24,888 (+1.9%), Dow 49,575 (+1.2%), Russell 2000 2,687 (+0.7%).
-- **Week:** S&P 500 +3.3%, Nasdaq +5.5%, Dow +1.2%.
-- **Sectors:** communication services +2.6%, energy +2.3%, consumer discretionary +2.0%, technology +1.7%.
-- **Fear:** the VIX fell 15% to 17.4.
-- **Other markets:** oil about $81; the 10-year yield 4.98%; gold $3,675 (-1.6%); bitcoin about $45,700.
+<!-- reviewed 2026-12-22 -->
+- **Indices (Dec 21 close):** S&P 500 7,349 (+0.7%), Nasdaq 25,017 (+0.5%), Dow 49,800 (+0.5%), Russell 2000 2,696 (+0.3%).
+- **Sectors:** communication services +1.1%, energy +0.8%, industrials +0.5%, technology +0.2%; consumer staples fell 2.1%.
+- **Breadth:** 51% of S&P 500 stocks are above their 200-day average; 24 are near a 52-week high, 11 near a low.
+- **Fear:** the VIX 17.0 (-2%); oil about $82.
+- **Rates:** the 10-year yield 5.01%, back above 5%; futures price an 85% chance of a quarter-point hike in January ([CNBC](https://www.cnbc.com/2026/12/20/stock-market-today-live-updates.html)).
 
 ## What happened
 
-<!-- reviewed 2026-12-19 -->
-- **Dec 18:** the S&P 500 rose 104.73 points (1.46%) to 7,301.33, the Dow 600.84 points (1.23%) to 49,574.63 and the Nasdaq 468.00 points (1.92%) to 24,888.18 ([CNBC](https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html), [Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-091524896.html)).
-- **Cybersecurity** led: CrowdStrike and Zscaler +7.4%, Fortinet +7.2%, Palo Alto +6%, after a wave of hacking incidents ([CNBC](https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html)).
-- **Micron** fell more than 6% after its record quarter (revenue $63.6bn, EPS $39.93); its next-quarter guide of $68bn beat forecasts but not the hopes of more than $70bn ([CNBC](https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html), [Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-091524896.html)).
-- **Data:** University of Michigan consumer sentiment 56.4 (forecast 55.7), a 10-month high; one-year inflation expectations fell to 3.5% ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-091524896.html)).
-- **Elsewhere:** the Bank of Japan raised its rate to 1.5%; Anthropic closed at a record $155.07, above $2 trillion ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-091524896.html)).
-- **Watch list:** Alphabet +0.9%, Uber +1.5%, Constellation +2.1%.
+<!-- reviewed 2026-12-22 -->
+- **Dec 21:** the S&P 500 rose 0.66% to 7,349.16, the Nasdaq 0.52% to 25,017.28 and the Dow 225.20 points (0.45%) to 49,799.83 ([CNBC](https://www.cnbc.com/2026/12/20/stock-market-today-live-updates.html)).
+- **Tech:** Alphabet and Broadcom rose more than 2%, Meta, Microsoft and Palantir more than 1% ([CNBC](https://www.cnbc.com/2026/12/20/stock-market-today-live-updates.html)). Alphabet's Gemini Helium was rated as good as Anthropic's top model at a third of the cost ([Investing.com](https://investing.com/news/stock-market-news/alphabet-jumps-as-googles-gemini-helium-wins-praise-for-lower-costs-5098366)).
+- **Nuclear power:** Amazon signed a 20-year deal with Vistra and plans up to 12 X-energy reactors; Vistra rose more than 6% ([Yahoo Finance via AOL](https://aol.com/articles/amazons-nuclear-deal-lights-vistra-211624000.html)).
+- **Anthropic** fell about 4% on its first day in the Nasdaq-100 (intraday figure, unsure).
+- **Policy:** the Senate unanimously passed AI chip export control bills ([CNBC](https://www.cnbc.com/2026/12/20/stock-market-today-live-updates.html)).
+- **Watch list:** Alphabet +2.7%, Uber +1.0%, Constellation +2.6%.
 
 ## Why it happened
 
-<!-- reviewed 2026-12-19 -->
-1. **Momentum after the fall.** Buyers who missed the first two days kept buying; one strategist called it fear of missing out ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-091524896.html)).
-2. **Better consumer mood and lower inflation expectations** make the next rate hike less certain ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-091524896.html)).
-3. **Rotation within tech.** Money left memory chips after Micron and went into cybersecurity, software and energy ([CNBC](https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html)).
-4. **Options expiry.** Friday was the quarterly expiry of options and futures, which adds volume and can exaggerate moves ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-091524896.html)).
+<!-- reviewed 2026-12-22 -->
+1. **Momentum.** After the correction, four days of gains are drawing buyers back; Oppenheimer said the bull market "has legs to run further" ([CNBC](https://www.cnbc.com/2026/12/20/stock-market-today-live-updates.html)).
+2. **AI news was good for the leaders.** A cheaper Google model and a new nuclear power deal for Amazon support the view that AI spending will pay off ([Investing.com](https://investing.com/news/stock-market-news/alphabet-jumps-as-googles-gemini-helium-wins-praise-for-lower-costs-5098366), [Yahoo Finance via AOL](https://aol.com/articles/amazons-nuclear-deal-lights-vistra-211624000.html)).
+3. **No new bad news.** There was no economic data on Monday; the tests come later in the week.
 
 ## What it means
 
-<!-- reviewed 2026-12-19 -->
-In plain terms: the market recovered more than half of its fall from the October high in three days. The worries (rates near 5%, AI funding, the investigations into Nvidia) are still there; prices had simply fallen enough that buyers came back.
+<!-- reviewed 2026-12-22 -->
+In plain terms: the market has recovered more than half of its fall from the October high. The worries are still there: the 10-year yield near 5%, and the Fed expected to raise rates again in January.
 
 For a Lynch-style investor:
 
-- **Bottoms are only clear afterwards.** A week ago Alphabet and Constellation were near their entries; now they are 10% and 27% above.
-- **Good news can still sell off.** Micron's record quarter fell 6% because expectations were higher still. Prices reflect expectations, not results.
-- **Uber is the one watch-list stock still below its proposed entry**, and it won a large exclusive delivery deal on Dec 18.
+- **Watch the inflation number on Wednesday.** A hot reading would make a January hike certain and could end the rally; a soft one would help.
+- **Prices have run ahead.** Alphabet and Constellation are 13% and 31% above their entries again; Uber is the one watch-list stock still below.
+- **Holiday trading is thin.** Moves on Thursday's half day can be exaggerated.
 
 ## Stocks to look at
 
-<!-- reviewed 2026-12-19 -->
+<!-- reviewed 2026-12-22 -->
 The screener's top 3 cheap or close-to-cheap stocks per sector are in the table above, from the companies that pass Stage 1 (good financial statements for their Lynch category).
 
-- **Alphabet** is still on the list (it is on the watch list; see its report).
+- **Alphabet** is on the watch list; see its report.
 - **Cheapest against their own history:** Gartner and Intuit remain far below their cheap price; the fear is AI replacing their software.
-- **Nvidia** is on the list, but its filing names SEC and DOJ investigations; its numbers cannot be trusted until they are resolved.
+- **Nvidia**'s filing names SEC and DOJ investigations; its numbers cannot be trusted until they are resolved.
 
 Each name still needs step 1 (absolute values with history) before any decision.
 
 ## What to watch
 
-<!-- reviewed 2026-12-19 -->
-- Dec 21: Anthropic joins the Nasdaq-100.
-- January: the Fed's next meeting; another hike is expected (ongoing).
-- Whether the rally holds in the quiet holiday weeks (ongoing).
+<!-- reviewed 2026-12-22 -->
+- Dec 23: November PCE inflation (forecast about flat on the month, 3.7% on the year).
+- Dec 24: jobless claims; markets close at 1 p.m. ET, and are shut on Dec 25.
+- January: the Fed's next meeting; a hike is priced at 85% (ongoing).
 - The investigations into Nvidia and chip smuggling (ongoing).
 
 ## Sources
 
-<!-- reviewed 2026-12-19 -->
-- [CNBC: Dow gains 600 points, Nasdaq rises almost 2% to cap three-day rebound (Dec 18)](https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html)
-- [Yahoo Finance: Dow, S&P 500, Nasdaq extend gains for third day (Dec 18)](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-091524896.html)
-- [Investing.com: Micron shares slip 5% despite record quarter (Dec 17)](https://www.investing.com/news/stock-market-news/micron-shares-slip-5-despite-record-quarter-strong-outlook-5093542)
-- Index levels, sectors, yields, oil, bitcoin and watch-list prices: the database (Dec 18 close).
+<!-- reviewed 2026-12-22 -->
+- [CNBC: S&P 500 rises for a fourth session as tech stocks extend rally (Dec 21)](https://www.cnbc.com/2026/12/20/stock-market-today-live-updates.html)
+- [Investing.com: Alphabet jumps as Gemini Helium wins praise for lower costs (Dec 21)](https://investing.com/news/stock-market-news/alphabet-jumps-as-googles-gemini-helium-wins-praise-for-lower-costs-5098366)
+- [Yahoo Finance via AOL: Amazon's nuclear deal lights up Vistra and X-Energy stocks (Dec 21)](https://aol.com/articles/amazons-nuclear-deal-lights-vistra-211624000.html)
+- [MarketBeat: Truist lowers Uber target (Dec 21)](https://www.marketbeat.com/instant-alerts/analyst-truist-financial-has-lowered-expectations-for-uber-technologies-nyse-uber-stock-price-2026-12-21/)
+- Index levels, sectors, yields and watch-list prices: the database (Dec 21 close).
