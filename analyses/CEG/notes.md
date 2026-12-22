@@ -1,41 +1,39 @@
 # Constellation Energy (CEG): Claude's notes
 
-Updated: 2026-12-22
+Updated: 2026-12-23
 
 The evening run copies these sections into the PDF. Every section carries a review date; the build stops if one was not reviewed for the run (docs/EVENING_RUN.md).
 
 ## Verdict
 
-<!-- reviewed 2026-12-22 -->
-**Well above its entry. At $280.7 (Dec 21 close) Constellation trades at 22.2x adjusted earnings, above its median since the 2022 spin-off (20.5x). The proposed entry is $215 (17x), 23% below. View: wait for about $215, or for the 2027 guidance with Q4 results (around Feb 24).**
+<!-- reviewed 2026-12-23 -->
+**Well above its entry. At $279.8 (Dec 22 close) Constellation trades at 22.1x adjusted earnings, above its median since the 2022 spin-off (20.5x). The proposed entry is $215 (17x), 23% below. View: wait for about $215, or for the 2027 guidance with Q4 results (around Feb 24).**
 
 ## Today
 
-<!-- reviewed 2026-12-22 -->
-Constellation rose 2.6% on Dec 21 to $280.7, a sixth day up (+24% from its Dec 11 close of $225.9). On Dec 21 the S&P 500 rose 0.7% to 7,349, a fourth day up, and the Nasdaq 0.5%; tech led again ([CNBC](https://www.cnbc.com/2026/12/20/stock-market-today-live-updates.html)).
+<!-- reviewed 2026-12-23 -->
+Constellation slipped 0.3% on Dec 22 to $279.8, after six days up (+24% from its Dec 11 close). On Dec 22 the Nasdaq fell 1.1% and the S&P 500 0.4%, ending a four-day rally, as chip stocks fell about 4% after Congress passed chip export controls ([CNBC](https://www.cnbc.com/2026/12/21/stock-market-today-live-updates.html)). I found no Constellation news.
 
-- **Why:** a rival's deal. Amazon signed a 20-year agreement to buy power from Vistra's Beaver Valley nuclear plant in Pennsylvania and to fund early work on up to 12 X-energy small reactors there (up to 960 MW). Vistra rose more than 6%; Constellation and Oklo rose in sympathy ([Yahoo Finance via AOL](https://aol.com/articles/amazons-nuclear-deal-lights-vistra-211624000.html)).
-
-**What it means for you:** big tech keeps signing long nuclear contracts, which supports the price Constellation can get for its own plants. But after a 24% run in six days the stock is back to 22x earnings, well above the proposed entry.
+**What it means for you:** a pause after a fast run. The stock is 30% above the proposed entry and above its usual valuation.
 
 ## Summary
 
-<!-- reviewed 2026-12-22 -->
-- **Cheap:** no; 22.2x adjusted earnings, above its median since 2022 and well below the 32.5x of 2025.
+<!-- reviewed 2026-12-23 -->
+- **Cheap:** no; 22.1x adjusted earnings, above its median since 2022 and well below the 32.5x of 2025.
 - **Strong:** the largest US nuclear fleet, 20-year contracts with Microsoft (Crane restart) and Meta, and adjusted EPS of about $12.65 over 12 months (up from $5.34 in 2023), at the top of 2026 guidance ($12.50-12.80).
 - **Weak:** total debt rose from $9.0bn to $23.4bn and cash fell from $3.6bn to $0.6bn with Calpine; free cash flow is only about $1.3bn against $4.4bn of capex.
 - **Uncertain:** how much of the record Q3 ($5.06 a share) comes from power and capacity prices that can fall again, and from PJM market rules and politics.
 
 ## Business
 
-<!-- reviewed 2026-12-22 -->
+<!-- reviewed 2026-12-23 -->
 Constellation, spun off from Exelon in February 2022, owns the largest fleet of US nuclear plants and, since buying Calpine in early 2026, a large fleet of gas plants; it also sells power and gas to businesses and homes. Revenue over 12 months is $34.3bn and EBITDA $9.8bn. Q3 2026 adjusted operating EPS was $5.06 (GAAP $5.19), against $3.04 a year earlier and about $3.90 expected, from Calpine, higher PJM capacity prices and strong trading; it bought back about $3bn of stock in 2026, $0.8bn in Q3 ([Constellation](https://www.constellationenergy.com/news/2026/11/constellation-reports-third-quarter-2026-results.html)). Yahoo's quarterly EPS is the company's adjusted figure, so no correction is needed. Q3 is the strongest quarter (summer demand), so the 12-month EPS is the right base, not Q3 times four. The P/E history starts in 2022, so the "10-year" median covers four years.
 
 Two reading notes on the numbers. Operating cash flow was negative in 2021-2024 because cash collected on sold customer receivables is reported under investing, not operations; free cash flow for those years understates the business. For the same reason the DCF fair value ($47) is not meaningful.
 
 ## Risks
 
-<!-- reviewed 2026-12-22 -->
+<!-- reviewed 2026-12-23 -->
 - **Power prices:** earnings above the contracted base move with wholesale power, gas and PJM capacity prices; the Calpine gas fleet makes them more cyclical.
 - **Debt:** net debt about $22.8bn, about 2.3x EBITDA, with interest costs already weighing on Q3.
 - **Politics and market rules:** PJM capacity price caps, state pressure on power bills and rules on plants serving data centres directly.
@@ -44,7 +42,7 @@ Two reading notes on the numbers. Operating cash flow was negative in 2021-2024 
 
 ## News
 
-<!-- reviewed 2026-12-22 -->
+<!-- reviewed 2026-12-23 -->
 - 2026-12-21: rose with nuclear stocks after Amazon signed a 20-year power deal with rival Vistra and plans up to 12 X-energy reactors at Beaver Valley ([Yahoo Finance via AOL](https://aol.com/articles/amazons-nuclear-deal-lights-vistra-211624000.html)).
 - 2026-12-15: Morgan Stanley raised its target to $400 (Overweight); power peers NRG and Vistra rose ([GuruFocus](https://gurufocus.com/news/9257771/why-is-constellation-energy-ceg-stock-up-today-morgan-stanley-raises-target-to-400)).
 - 2026-12-11: hit a 52-week low of about $228.6 intraday, about 40% below its high; no company news ([Investing.com](https://www.investing.com/news/company-news/constellation-energy-stock-hits-52week-low-at-22857-usd-93CH-5082304)).
@@ -54,7 +52,7 @@ Two reading notes on the numbers. Operating cash flow was negative in 2021-2024 
 
 ## What to watch
 
-<!-- reviewed 2026-12-22 -->
+<!-- reviewed 2026-12-23 -->
 - Q4 results and the 2027 guidance around Feb 24, 2027: do earnings hold above $12.5 a share without the summer peak?
 - Debt reduction and buybacks after Calpine (ongoing).
 - PJM capacity auctions and any price caps or rules on data-centre supply (ongoing).
