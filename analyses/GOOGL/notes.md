@@ -1,26 +1,26 @@
 # Alphabet (GOOGL): Claude's notes
 
-Updated: 2026-12-23
+Updated: 2026-12-24
 
 The evening run copies these sections into the PDF. Every section carries a review date; the build stops if one was not reviewed for the run (docs/EVENING_RUN.md).
 
 ## Verdict
 
-<!-- reviewed 2026-12-23 -->
-**Above its entry. At $289.9 (Dec 22 close) Alphabet trades at about 25.1x core earnings once its equity stakes are taken out of the price, slightly above its 10-year median (about 24x). The entry is about $256 (22x core EPS plus the stakes), 12% below. View: wait.**
+<!-- reviewed 2026-12-24 -->
+**Above its entry. At $289.4 (Dec 23 close) Alphabet trades at about 25.1x core earnings once its equity stakes are taken out of the price, slightly above its 10-year median (about 24x). The entry is about $256 (22x core EPS plus the stakes), 12% below. View: wait.**
 
 ## Today
 
-<!-- reviewed 2026-12-23 -->
-Alphabet was flat on Dec 22 (-0.1%) at $289.9 while the Nasdaq fell 1.1%. On Dec 22 the Nasdaq fell 1.1% and the S&P 500 0.4%, ending a four-day rally, as chip stocks fell about 4% after Congress passed chip export controls ([CNBC](https://www.cnbc.com/2026/12/21/stock-market-today-live-updates.html)). I found no new Alphabet news I could read.
+<!-- reviewed 2026-12-24 -->
+Alphabet slipped 0.2% on Dec 23 to $289.4 while the market rose. On Dec 23 the S&P 500 rose 0.8% to 7,378, the Nasdaq 1.1% and the Dow 0.7%, closing above 50,000, after the US and China extended their trade truce by six months; investors looked past a hot inflation reading ([CNBC](https://www.cnbc.com/2026/12/22/stock-market-today-live-updates.html)). I found no Alphabet news that moved the stock.
 
-- **Anthropic**, in which Alphabet holds a stake, fell 11.2% to $137.7 on Dec 21, its first day in the Nasdaq-100 ([Reuters via The Standard](http://www.thestandard.com.hk/finance/article/352002/Anthropic-slumps-on-first-day-in-Nasdaq-100-as-index-driven-support-put-to-test)); yesterday's report said about 4% from an intraday figure, which was wrong. The stake value used for the entry ($14.93 a share, at 30 September) is out of date (not recomputed).
+- **Anthropic**, in which Alphabet holds a stake, rose about 10% during the day (closing figure not found), recovering much of its 11% fall on Monday and Tuesday; more of its shares become free to sell on Jan 5 after a lock-up ends ([Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-wednesday-december-23-dow-sp-500-nasdaq-090642629.html)). The stake value used for the entry ($14.93 a share, at 30 September) is out of date (not recomputed).
 
-**What it means for you:** Alphabet held up while chipmakers fell, because the export bill hits chip sellers more than chip buyers. At 25x it is slightly above its usual valuation.
+**What it means for you:** a quiet day. At 25x the stock is slightly above its usual valuation, 12% above the entry.
 
 ## Summary
 
-<!-- reviewed 2026-12-23 -->
+<!-- reviewed 2026-12-24 -->
 - **Cheap:** not now; about 25.1x core earnings once the stakes are taken out of the price, about its 10-year median.
 - **Strong:** about $240bn of cash against about $113bn of debt, revenue up about 25% and an operating margin near 32%.
 - **Weak:** capital spending of about $130bn a year has turned the quarterly free cash flow margin negative (about -7% in Q3).
@@ -28,12 +28,12 @@ Alphabet was flat on Dec 22 (-0.1%) at $289.9 while the Nasdaq fell 1.1%. On Dec
 
 ## Business
 
-<!-- reviewed 2026-12-23 -->
+<!-- reviewed 2026-12-24 -->
 Alphabet owns Google Search and advertising, YouTube, Google Cloud, Android and Waymo. Q3 2026 revenue was about $127.6bn, up about 25% a year, in line with estimates; Search grew about 12%. Reported EPS swings with the marked value of its equity stakes (mainly SpaceX): gains added $2.35 a share in Q1 2026 and $6.26 in Q2, and a loss took $0.55 off Q3. The adjusted EPS here leaves those out (see `eps_override` in the config), so the trailing figure is about $10.95, not Yahoo's $19.16. Following report 17, the after-tax value of the stakes ($14.93 a share at 30 September: Anthropic at its last round, SpaceX, other listed stakes) is also taken out of the price for the P/E and added back to the entry price.
 
 ## Risks
 
-<!-- reviewed 2026-12-23 -->
+<!-- reviewed 2026-12-24 -->
 - **Capital spending:** the AI build-out (data centres, chips) is at a record and may not earn its cost.
 - **Search disruption:** AI chat assistants compete for the queries that carry Search's advertising.
 - **Regulation:** US and EU antitrust cases over Search and advertising technology.
@@ -41,7 +41,7 @@ Alphabet owns Google Search and advertising, YouTube, Google Cloud, Android and 
 
 ## News
 
-<!-- reviewed 2026-12-23 -->
+<!-- reviewed 2026-12-24 -->
 - 2026-12-21: Anthropic, in which Alphabet holds a stake, fell 11.2% to $137.7 on its first day in the Nasdaq-100 ([Reuters via The Standard](http://www.thestandard.com.hk/finance/article/352002/Anthropic-slumps-on-first-day-in-Nasdaq-100-as-index-driven-support-put-to-test)).
 - 2026-12-21: rose 2.7% after Gemini Helium matched Anthropic's top model on Artificial Analysis's index at about a third of the cost per task ([Investing.com](https://investing.com/news/stock-market-news/alphabet-jumps-as-googles-gemini-helium-wins-praise-for-lower-costs-5098366)).
 - 2026-12-18: Google released Gemini Helium, which it says cuts the cost of some coding tasks by 20-30%; Anthropic, in which Alphabet holds a stake, closed at a record $155.07 ([CNBC](https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html), [Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-091524896.html)).
@@ -55,7 +55,7 @@ Alphabet owns Google Search and advertising, YouTube, Google Cloud, Android and 
 
 ## What to watch
 
-<!-- reviewed 2026-12-23 -->
+<!-- reviewed 2026-12-24 -->
 - Anthropic's share price (ongoing): it sets the value of Alphabet's stake and, from now on, swings its reported EPS.
 - Q4 results around Feb 3, 2027, and the 2027 capital spending guidance.
 - Free cash flow: whether it turns positive again as the new capacity starts earning (ongoing).

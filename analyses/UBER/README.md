@@ -4,6 +4,7 @@ Every analysis of this stock, newest first. Each PDF has the summary, the number
 
 | Date and time | Price | Adjusted P/E | 10-yr median | Entry price | vs price | Verdict | PDF |
 |---|---|---|---|---|---|---|---|
+| 2026-12-24 00:12 CET | $61.22 | 19.6x | 22.3x | $62.40 | +1.9% | Below its proposed entry. | [2026-12-24_0012.pdf](2026-12-24_0012.pdf) |
 | 2026-12-23 00:12 CET | $60.92 | 19.5x | 22.3x | $62.40 | +2.4% | Below its proposed entry. | [2026-12-23_0012.pdf](2026-12-23_0012.pdf) |
 | 2026-12-22 00:11 CET | $60.42 | 19.4x | 22.3x | $62.40 | +3.3% | Below its proposed entry. | [2026-12-22_0011.pdf](2026-12-22_0011.pdf) |
 | 2026-12-19 00:09 CET | $59.83 | 19.2x | 22.3x | $62.40 | +4.3% | Below its proposed entry. | [2026-12-19_0009.pdf](2026-12-19_0009.pdf) |
