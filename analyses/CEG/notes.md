@@ -1,24 +1,26 @@
 # Constellation Energy (CEG): Claude's notes
 
-Updated: 2026-12-25
+Updated: 2026-12-26
 
 The evening run copies these sections into the PDF. Every section carries a review date; the build stops if one was not reviewed for the run (docs/EVENING_RUN.md).
 
 ## Verdict
 
-<!-- reviewed 2026-12-25 -->
+<!-- reviewed 2026-12-26 -->
 **Well above its entry. At $280.7 (Dec 24 close) Constellation trades at 22.2x adjusted earnings, above its median since the 2022 spin-off (20.5x). The proposed entry is $215 (17x), 23% below. View: wait for about $215, or for the 2027 guidance with Q4 results (around Feb 24).**
 
 ## Today
 
-<!-- reviewed 2026-12-25 -->
-Constellation slipped 0.4% on Dec 24 to $280.7, but rose 2.6% over the week. On Dec 24, a half day before Christmas, the S&P 500 rose 0.7% to 7,431, the Dow 0.9% to 50,539 and the Nasdaq 0.6%; every sector rose ([CNBC](https://www.cnbc.com/2026/12/23/stock-market-today-live-updates.html), [investingLive](https://investinglive.com/stocks/us-stocks-close-higher-as-the-santa-claus-rally-gets-off-to-a-positive-start/)). I found no new Constellation news; on Dec 22 all its PJM plants cleared the 2029-30 capacity auction, 18,625 MW at $338 per MW-day ([TipRanks](https://tipranks.com/news/company-announcements/constellation-energy-plants-clear-2029-2030-pjm-capacity-auction)).
+<!-- reviewed 2026-12-26 -->
+**No session today.** US markets were closed on Dec 25 for Christmas and reopen on Monday, Dec 28; the prices below are the Dec 24 closes.
 
-**What it means for you:** a quiet day. The stock is 31% above the proposed entry.
+I found no new Constellation news over Christmas. Constellation closed Dec 24 at $280.7 (-0.4%), up 2.6% for the week.
+
+**What it means for you:** nothing changed; the stock is 31% above the proposed entry.
 
 ## Summary
 
-<!-- reviewed 2026-12-25 -->
+<!-- reviewed 2026-12-26 -->
 - **Cheap:** no; 22.2x adjusted earnings, above its median since 2022 and well below the 32.5x of 2025.
 - **Strong:** the largest US nuclear fleet, 20-year contracts with Microsoft (Crane restart) and Meta, and adjusted EPS of about $12.65 over 12 months (up from $5.34 in 2023), at the top of 2026 guidance ($12.50-12.80).
 - **Weak:** total debt rose from $9.0bn to $23.4bn and cash fell from $3.6bn to $0.6bn with Calpine; free cash flow is only about $1.3bn against $4.4bn of capex.
@@ -26,14 +28,14 @@ Constellation slipped 0.4% on Dec 24 to $280.7, but rose 2.6% over the week. On 
 
 ## Business
 
-<!-- reviewed 2026-12-25 -->
+<!-- reviewed 2026-12-26 -->
 Constellation, spun off from Exelon in February 2022, owns the largest fleet of US nuclear plants and, since buying Calpine in early 2026, a large fleet of gas plants; it also sells power and gas to businesses and homes. Revenue over 12 months is $34.3bn and EBITDA $9.8bn. Q3 2026 adjusted operating EPS was $5.06 (GAAP $5.19), against $3.04 a year earlier and about $3.90 expected, from Calpine, higher PJM capacity prices and strong trading; it bought back about $3bn of stock in 2026, $0.8bn in Q3 ([Constellation](https://www.constellationenergy.com/news/2026/11/constellation-reports-third-quarter-2026-results.html)). Yahoo's quarterly EPS is the company's adjusted figure, so no correction is needed. Q3 is the strongest quarter (summer demand), so the 12-month EPS is the right base, not Q3 times four. The P/E history starts in 2022, so the "10-year" median covers four years.
 
 Two reading notes on the numbers. Operating cash flow was negative in 2021-2024 because cash collected on sold customer receivables is reported under investing, not operations; free cash flow for those years understates the business. For the same reason the DCF fair value ($47) is not meaningful.
 
 ## Risks
 
-<!-- reviewed 2026-12-25 -->
+<!-- reviewed 2026-12-26 -->
 - **Power prices:** earnings above the contracted base move with wholesale power, gas and PJM capacity prices; the Calpine gas fleet makes them more cyclical.
 - **Debt:** net debt about $22.8bn, about 2.3x EBITDA, with interest costs already weighing on Q3.
 - **Politics and market rules:** PJM capacity price caps, state pressure on power bills and rules on plants serving data centres directly.
@@ -42,7 +44,7 @@ Two reading notes on the numbers. Operating cash flow was negative in 2021-2024 
 
 ## News
 
-<!-- reviewed 2026-12-25 -->
+<!-- reviewed 2026-12-26 -->
 - 2026-12-22: all its PJM plants cleared the 2029-2030 capacity auction, 18,625 MW at $338 ([TipRanks](https://tipranks.com/news/company-announcements/constellation-energy-plants-clear-2029-2030-pjm-capacity-auction)).
 - 2026-12-21: rose with nuclear stocks after Amazon signed a 20-year power deal with rival Vistra and plans up to 12 X-energy reactors at Beaver Valley ([Yahoo Finance via AOL](https://aol.com/articles/amazons-nuclear-deal-lights-vistra-211624000.html)).
 - 2026-12-15: Morgan Stanley raised its target to $400 (Overweight); power peers NRG and Vistra rose ([GuruFocus](https://gurufocus.com/news/9257771/why-is-constellation-energy-ceg-stock-up-today-morgan-stanley-raises-target-to-400)).
@@ -53,7 +55,7 @@ Two reading notes on the numbers. Operating cash flow was negative in 2021-2024 
 
 ## What to watch
 
-<!-- reviewed 2026-12-25 -->
+<!-- reviewed 2026-12-26 -->
 - Q4 results and the 2027 guidance around Feb 24, 2027: do earnings hold above $12.5 a share without the summer peak?
 - Debt reduction and buybacks after Calpine (ongoing).
 - PJM capacity auctions and any price caps or rules on data-centre supply (ongoing).
