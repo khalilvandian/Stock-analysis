@@ -1,39 +1,37 @@
 # Alphabet (GOOGL): Claude's notes
 
-Updated: 2026-12-26
+Updated: 2026-12-29
 
 The evening run copies these sections into the PDF. Every section carries a review date; the build stops if one was not reviewed for the run (docs/EVENING_RUN.md).
 
 ## Verdict
 
-<!-- reviewed 2026-12-26 -->
-**Above its entry. At $292.9 (Dec 24 close) Alphabet trades at about 25.4x core earnings once its equity stakes are taken out of the price, above its 10-year median (about 24x). The entry is about $256 (22x core EPS plus the stakes), 13% below. View: wait.**
+<!-- reviewed 2026-12-29 -->
+**Above its entry. At $290.2 (Dec 28 close) Alphabet trades at about 25.1x core earnings once its equity stakes are taken out of the price, above its 10-year median (about 24x). The entry is about $256 (22x core EPS plus the stakes), 12% below. View: wait.**
 
 ## Today
 
-<!-- reviewed 2026-12-26 -->
-**No session today.** US markets were closed on Dec 25 for Christmas and reopen on Monday, Dec 28; the prices below are the Dec 24 closes.
+<!-- reviewed 2026-12-29 -->
+Alphabet fell 0.9% on Dec 28 to $290.2, with the rest of big tech. On Dec 28 the S&P 500 slipped 0.2% to 7,419 and the Nasdaq 0.4%, after a US strike on Cuba's drone and missile sites and as the chip export law moved to become law without the president's signature ([CNBC](https://www.cnbc.com/2026/12/27/stock-market-today-live-updates.html), [Motley Fool](https://fool.com/coverage/stock-market-today/2026/12/28/stock-market-today-dec-28-stocks-slip-as-tensions-with-cuba-and-new-ai-chip-export-curbs-weigh-on-tech)). I found no Alphabet-specific news.
 
-I found no Alphabet news over Christmas that I could confirm. Alphabet closed Dec 24 at $292.9 (+1.2%), up 3.7% for the week.
-
-**What it means for you:** nothing changed; the stock is 14% above the entry.
+**What it means for you:** a small move with the market. The stock is 13% above the entry and above its usual valuation. The stake value used for the entry ($14.93 a share, at 30 September) is out of date (not recomputed).
 
 ## Summary
 
-<!-- reviewed 2026-12-26 -->
-- **Cheap:** not now; about 25.4x core earnings once the stakes are taken out of the price, about its 10-year median.
+<!-- reviewed 2026-12-29 -->
+- **Cheap:** not now; about 25.1x core earnings once the stakes are taken out of the price, about its 10-year median.
 - **Strong:** about $240bn of cash against about $113bn of debt, revenue up about 25% and an operating margin near 32%.
 - **Weak:** capital spending of about $130bn a year has turned the quarterly free cash flow margin negative (about -7% in Q3).
 - **Uncertain:** whether AI search answers erode Search (still about half of revenue), and how Anthropic's listed price will swing reported EPS.
 
 ## Business
 
-<!-- reviewed 2026-12-26 -->
+<!-- reviewed 2026-12-29 -->
 Alphabet owns Google Search and advertising, YouTube, Google Cloud, Android and Waymo. Q3 2026 revenue was about $127.6bn, up about 25% a year, in line with estimates; Search grew about 12%. Reported EPS swings with the marked value of its equity stakes (mainly SpaceX): gains added $2.35 a share in Q1 2026 and $6.26 in Q2, and a loss took $0.55 off Q3. The adjusted EPS here leaves those out (see `eps_override` in the config), so the trailing figure is about $10.95, not Yahoo's $19.16. Following report 17, the after-tax value of the stakes ($14.93 a share at 30 September: Anthropic at its last round, SpaceX, other listed stakes) is also taken out of the price for the P/E and added back to the entry price.
 
 ## Risks
 
-<!-- reviewed 2026-12-26 -->
+<!-- reviewed 2026-12-29 -->
 - **Capital spending:** the AI build-out (data centres, chips) is at a record and may not earn its cost.
 - **Search disruption:** AI chat assistants compete for the queries that carry Search's advertising.
 - **Regulation:** US and EU antitrust cases over Search and advertising technology.
@@ -41,7 +39,7 @@ Alphabet owns Google Search and advertising, YouTube, Google Cloud, Android and 
 
 ## News
 
-<!-- reviewed 2026-12-26 -->
+<!-- reviewed 2026-12-29 -->
 - 2026-12-21: Anthropic, in which Alphabet holds a stake, fell 11.2% to $137.7 on its first day in the Nasdaq-100 ([Reuters via The Standard](http://www.thestandard.com.hk/finance/article/352002/Anthropic-slumps-on-first-day-in-Nasdaq-100-as-index-driven-support-put-to-test)).
 - 2026-12-21: rose 2.7% after Gemini Helium matched Anthropic's top model on Artificial Analysis's index at about a third of the cost per task ([Investing.com](https://investing.com/news/stock-market-news/alphabet-jumps-as-googles-gemini-helium-wins-praise-for-lower-costs-5098366)).
 - 2026-12-18: Google released Gemini Helium, which it says cuts the cost of some coding tasks by 20-30%; Anthropic, in which Alphabet holds a stake, closed at a record $155.07 ([CNBC](https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html), [Yahoo Finance](https://finance.yahoo.com/markets/live/stock-market-today-friday-december-18-dow-sp-500-nasdaq-091524896.html)).
@@ -55,7 +53,7 @@ Alphabet owns Google Search and advertising, YouTube, Google Cloud, Android and 
 
 ## What to watch
 
-<!-- reviewed 2026-12-26 -->
+<!-- reviewed 2026-12-29 -->
 - Anthropic's share price (ongoing): it sets the value of Alphabet's stake and, from now on, swings its reported EPS.
 - Q4 results around Feb 3, 2027, and the 2027 capital spending guidance.
 - Free cash flow: whether it turns positive again as the new capacity starts earning (ongoing).
