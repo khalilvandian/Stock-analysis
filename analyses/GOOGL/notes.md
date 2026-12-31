@@ -1,39 +1,37 @@
 # Alphabet (GOOGL): Claude's notes
 
-Updated: 2026-12-31
+Updated: 2027-01-01
 
 The evening run copies these sections into the PDF. Every section carries a review date; the build stops if one was not reviewed for the run (docs/EVENING_RUN.md).
 
 ## Verdict
 
-<!-- reviewed 2026-12-31 -->
-**Above its entry. At $282.1 (Dec 30 close) Alphabet trades at about 24.4x core earnings once its equity stakes are taken out of the price, about its 10-year median (about 24x). The entry is about $256 (22x core EPS plus the stakes), 9% below. View: wait.**
+<!-- reviewed 2027-01-01 -->
+**Above its entry. At $281.3 (Dec 31 close) Alphabet trades at about 24.3x core earnings once its equity stakes are taken out of the price, about its 10-year median (about 24x). The entry is about $256 (22x core EPS plus the stakes), 9% below. View: wait.**
 
 ## Today
 
-<!-- reviewed 2026-12-31 -->
-Alphabet fell 1.2% on Dec 30 to $282.1, a third day down. On Dec 30 the S&P 500 fell 0.8% to 7,331 and the Dow 494 points to 49,963, back below 50,000, a third day down, after the Fed's minutes showed almost all officials expect more rate hikes ([CNBC](https://www.cnbc.com/2026/12/29/stock-market-today-live-updates.html), [IBTimes via Yahoo Finance](https://finance.yahoo.com/economy/policy/articles/fed-minutes-showed-continued-hawkishness-210646847.html)).
+<!-- reviewed 2027-01-01 -->
+Alphabet slipped 0.3% on Dec 31 to $281.3, ending 2026 down about 10% (from $313.0) while the S&P 500 rose 6%. On Dec 31, the last session of 2026, the S&P 500 fell 0.9% to 7,266, a fourth day down, as oil jumped about 7% on a report that the White House is weighing new strikes on Iran and the 10-year yield rose more than 0.14 points ([CNBC](https://www.cnbc.com/2026/12/30/stock-market-today-live-updates.html), [AP via Yahoo Finance](https://finance.yahoo.com/markets/world-indices/articles/major-us-stock-indexes-fared-220624000.html)). For 2026 the S&P 500 gained 6.1%, its weakest year since 2022 ([AP via Yahoo Finance](https://finance.yahoo.com/markets/world-indices/articles/major-us-stock-indexes-fared-220624000.html)). I found no Alphabet news on the day.
 
-- **Gemini theft:** in a blog post on Dec 29 Alphabet said an attacker broke into a separate cloud testing environment that held Gemini models and copied model code ([CNBC](https://www.cnbc.com/2026/12/29/stock-market-today-live-updates.html)). Cybersecurity stocks rallied on the news ([CNBC](https://www.cnbc.com/2026/12/29/stock-market-today-live-updates.html)).
-
-**What it means for you:** the stock has fallen about 4% in three days and is 10% above the entry, back near its usual valuation. The stake value used for the entry ($14.93 a share, at 30 September) is out of date (not recomputed).
+**What it means for you:** the year's fall came from worries about AI spending and Search, not from falling profits; the price is now about its usual valuation and 10% above the entry. The stake value used for the entry ($14.93 a share, at 30 September) is out of date (not recomputed); Q4 results (around Feb 3) will update it.
 
 ## Summary
 
-<!-- reviewed 2026-12-31 -->
-- **Cheap:** not now; about 24.4x core earnings once the stakes are taken out of the price, about its 10-year median.
+<!-- reviewed 2027-01-01 -->
+- **Cheap:** not now; about 24.3x core earnings once the stakes are taken out of the price, about its 10-year median.
 - **Strong:** about $240bn of cash against about $113bn of debt, revenue up about 25% and an operating margin near 32%.
 - **Weak:** capital spending of about $130bn a year has turned the quarterly free cash flow margin negative (about -7% in Q3).
 - **Uncertain:** whether AI search answers erode Search (still about half of revenue), and how Anthropic's listed price will swing reported EPS.
 
 ## Business
 
-<!-- reviewed 2026-12-31 -->
+<!-- reviewed 2027-01-01 -->
 Alphabet owns Google Search and advertising, YouTube, Google Cloud, Android and Waymo. Q3 2026 revenue was about $127.6bn, up about 25% a year, in line with estimates; Search grew about 12%. Reported EPS swings with the marked value of its equity stakes (mainly SpaceX): gains added $2.35 a share in Q1 2026 and $6.26 in Q2, and a loss took $0.55 off Q3. The adjusted EPS here leaves those out (see `eps_override` in the config), so the trailing figure is about $10.95, not Yahoo's $19.16. Following report 17, the after-tax value of the stakes ($14.93 a share at 30 September: Anthropic at its last round, SpaceX, other listed stakes) is also taken out of the price for the P/E and added back to the entry price.
 
 ## Risks
 
-<!-- reviewed 2026-12-31 -->
+<!-- reviewed 2027-01-01 -->
 - **Capital spending:** the AI build-out (data centres, chips) is at a record and may not earn its cost.
 - **Search disruption:** AI chat assistants compete for the queries that carry Search's advertising.
 - **Regulation:** US and EU antitrust cases over Search and advertising technology.
@@ -41,7 +39,7 @@ Alphabet owns Google Search and advertising, YouTube, Google Cloud, Android and 
 
 ## News
 
-<!-- reviewed 2026-12-31 -->
+<!-- reviewed 2027-01-01 -->
 - 2026-12-29: Alphabet said an attacker breached a standalone cloud testing environment holding Gemini models and copied model code ([CNBC](https://www.cnbc.com/2026/12/29/stock-market-today-live-updates.html)).
 - 2026-12-29: Google said an attacker stole copies of code from two Gemini AI models over Christmas; shares fell 1.6% ([CNBC](https://www.cnbc.com/2026/12/28/stock-market-today-live-updates.html)).
 - 2026-12-21: Anthropic, in which Alphabet holds a stake, fell 11.2% to $137.7 on its first day in the Nasdaq-100 ([Reuters via The Standard](http://www.thestandard.com.hk/finance/article/352002/Anthropic-slumps-on-first-day-in-Nasdaq-100-as-index-driven-support-put-to-test)).
@@ -55,7 +53,7 @@ Alphabet owns Google Search and advertising, YouTube, Google Cloud, Android and 
 
 ## What to watch
 
-<!-- reviewed 2026-12-31 -->
+<!-- reviewed 2027-01-01 -->
 - Anthropic's share price (ongoing): it sets the value of Alphabet's stake and, from now on, swings its reported EPS.
 - Q4 results around Feb 3, 2027, and the 2027 capital spending guidance.
 - Free cash flow: whether it turns positive again as the new capacity starts earning (ongoing).
